@@ -52,9 +52,29 @@ function stopDots(host,unlocked,noFoot){host.querySelectorAll('g[data-stop]').fo
 function placeWalker(host,idx,animate){let w=host.querySelector('.walker');if(!w)return;if(!animate)w.style.transition='none';w.style.left=(MAP_PTS[idx][0]/MAP_VB[0]*100)+'%';w.style.top=(MAP_PTS[idx][1]/MAP_VB[1]*100)+'%';if(!animate){void w.offsetWidth;w.style.transition=''}else{w.classList.add('walking');setTimeout(()=>w.classList.remove('walking'),WALK_MS+80)}}
 function stop(){if(video){video.pause();video=null}}
 function cover(){stop();screen='cover';step=-1;historyPath=[];
- main.innerHTML=`<section class="homeStage"><div class="stageLeft">${timelineHtml()}</div><div class="stageCenter"><div class="mapSheet"><span class="mapTitle">长征路线图</span><span class="mapSeal" aria-hidden="true">长征</span>${mapNode()}<p class="mapFoot">代表性地点及路线示意 · 于都至陕北</p></div><div class="mapCta"><button class="marchBtn" id="begin"><span class="mbArrow">▸</span><span class="mbText"><b>重走长征路</b><small>体验一段伟大的旅程 · 约数分钟 · 建议开启声音</small></span></button><button class="linkBtn" id="coverWall">先去公共留言墙看看</button></div></div><div class="stageRight">${ARCH_CARDS.map((c,i)=>`<button class="archCard" data-arch="${i}">${ic(ARCH_ICONS[i])}<span class="acText"><b>${c[0]}</b><small>${c[1]}</small></span><span class="archStamp">${['史实','手记','信'][i]}</span></button>`).join('')}<div class="stageMascot"><img src="${POSES.wave}" alt="Q 版小红军通信员捧着电报向你挥手"><span class="floatNote">跟我走，第一站于都</span></div></div><img class="marchStrip" src="media/march.png" alt="红军长征行军剪影"></section><section class="howto"><div><b>01</b><h3>看一段</h3><p>每一站是一段按配音对齐的短片，可调倍速，也可以直接跳过。</p></div><div><b>02</b><h3>做一次选择</h3><p>读完史实资料再选，我会把这一页盖进记录册，随时可以翻看。</p></div><div><b>03</b><h3>留下一句</h3><p>写给长征，或写给先烈。审核通过后汇入公共留言墙。</p></div></section>`;
+ const useImg=!location.search.includes('code=1')&&window.innerWidth>=720;
+ const HOWTO=`<section class="howto"><div><b>01</b><h3>看一段</h3><p>每一站是一段按配音对齐的短片，可调倍速，也可以直接跳过。</p></div><div><b>02</b><h3>做一次选择</h3><p>读完史实资料再选，我会把这一页盖进记录册，随时可以翻看。</p></div><div><b>03</b><h3>留下一句</h3><p>写给长征，或写给先烈。审核通过后汇入公共留言墙。</p></div></section>`;
+ const CODE=`<section class="homeStage"><div class="stageLeft">${timelineHtml()}</div><div class="stageCenter"><div class="mapSheet"><span class="mapTitle">长征路线图</span><span class="mapSeal" aria-hidden="true">长征</span>${mapNode()}<p class="mapFoot">代表性地点及路线示意 · 于都至陕北</p></div><div class="mapCta"><button class="marchBtn" id="begin"><span class="mbArrow">▸</span><span class="mbText"><b>重走长征路</b><small>体验一段伟大的旅程 · 约数分钟 · 建议开启声音</small></span></button><button class="linkBtn" id="coverWall">先去公共留言墙看看</button></div></div><div class="stageRight">${ARCH_CARDS.map((c,i)=>`<button class="archCard" data-arch="${i}">${ic(ARCH_ICONS[i])}<span class="acText"><b>${c[0]}</b><small>${c[1]}</small></span><span class="archStamp">${['史实','手记','信'][i]}</span></button>`).join('')}<div class="stageMascot"><img src="${POSES.wave}" alt="Q 版小红军通信员捧着电报向你挥手"><span class="floatNote">跟我走，第一站于都</span></div></div><img class="marchStrip" src="media/march.png" alt="红军长征行军剪影"></section>`;
+ // 首屏热区：[key, left%, top%, width%, height%, 提示]
+ const HOTS=[
+  ['mapBtn','62.9','4.2','9.2','4.2','旅程地图'],
+  ['wall','73.4','4.2','9.0','4.2','公共留言墙'],
+  ['sound','83.0','4.2','11.2','4.2','声音开关'],
+  ['map','16.5','17.0','60.3','72.4','点这里开始 · 重走长征路'],
+  ['arch0','79.6','17.3','18.9','11.6','史实档案'],
+  ['arch1','79.6','30.4','18.9','11.6','记录员手记'],
+  ['arch2','79.6','43.4','18.9','12.8','未送达的信'],
+  ['map','79.9','58.0','16.2','40.5','小红军 · 出发'],
+ ];
+ const IMG=`<section class="imgCover"><div class="imgStage"><img src="media/ref_p0.jpg" alt="长征路线图 · 于都至陕北">
+${HOTS.map(h=>`<button class="hsp" data-hot="${h[0]}" style="left:${h[1]}%;top:${h[2]}%;width:${h[3]}%;height:${h[4]}%" aria-label="${h[5]}"><span>${h[5]}</span></button>`).join('')}
+</div><div class="imgCta"><button class="marchBtn" id="begin"><span class="mbArrow">▸</span><span class="mbText"><b>重走长征路</b><small>体验一段伟大的旅程</small></span></button><button class="linkBtn" id="coverWall">先去公共留言墙看看</button></div></section>`;
+ main.innerHTML=(useImg?IMG:CODE)+HOWTO;
  $('begin').onclick=()=>film(-1);$('coverWall').onclick=()=>openWall();
  main.querySelectorAll('[data-arch]').forEach(b=>b.onclick=()=>{let a=ARCH_TEXT[+b.dataset.arch];showModal(a[0],'<p>'+a[1]+'</p>')});
+ main.querySelectorAll('[data-hot]').forEach(b=>b.onclick=()=>{let k=b.dataset.hot;
+   if(k==='map')film(-1);else if(k==='wall')openWall();else if(k==='mapBtn')openMap();else if(k==='sound')$('soundBtn').click();
+   else if(k==='arch0'||k==='arch1'||k==='arch2'){let a=ARCH_TEXT[+k.slice(4)];showModal(a[0],'<p>'+a[1]+'</p>')}});
  let hero=main.querySelector('.mapwalk');if(hero){stopDots(hero,6,true);placeWalker(hero,0,false)}
  syncLedger();}
 function rail(){return '<div class="chPills">'+SCENES.map((s,i)=>`<span class="${i===step?'active':i<step?'done':''}">${s.place}</span>`).join('')+'<span class="far">陕北</span></div>'}
@@ -169,3 +189,7 @@ function openLedger(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
 $('ledgerBtn').onclick=openLedger;
 cover();
+
+/* 首屏用概念图铺底时，隐藏真实顶栏（图里自带顶栏），空间被真实热区接管 */
+new MutationObserver(()=>{document.body.classList.toggle('imgcover',!!main.querySelector('.imgCover'))}).observe(main,{childList:true});
+document.body.classList.toggle('imgcover',!!main.querySelector('.imgCover'));

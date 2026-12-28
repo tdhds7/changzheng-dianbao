@@ -457,3 +457,22 @@ main{min-height:62vh}
 .mapCta .mbArrow{font-size:13px;opacity:.9}
 .mapCta .linkBtn{background:none;border:none;color:#8a6644;font-size:11.5px;text-decoration:underline dotted;cursor:pointer;letter-spacing:1px}
 .mapCta .linkBtn:hover{color:#b3241d}
+
+/* ===== 首屏：概念图铺底 + 透明热区（方案 C）===== */
+body.imgcover header{display:none}
+body.imgcover main{padding:0;max-width:none}
+.imgCover{width:100%;background:#e9d9b8}
+.imgStage{position:relative;max-width:1600px;margin:0 auto;line-height:0}
+.imgStage img{display:block;width:100%;height:auto}
+.hsp{position:absolute;border:0;background:#ffffff00;cursor:pointer;border-radius:8px;padding:0;transition:.15s}
+.hsp:hover{background:#ffffff1f;box-shadow:inset 0 0 0 1px #fff9}
+.hsp span{position:absolute;left:8px;bottom:8px;padding:3px 8px;border-radius:11px;background:#1c1105cc;color:#fbeccd;font:11px/1.4 system-ui,sans-serif;white-space:nowrap;opacity:0;transition:.15s;pointer-events:none}
+.hsp:hover span,.hsp:focus-visible span{opacity:1}
+.hsp:focus-visible{outline:2px solid #b3241d;outline-offset:2px}
+.imgCta{display:none;flex-direction:column;align-items:center;gap:8px;padding:14px 12px 4px}
+.imgCta .marchBtn{display:flex;align-items:center;gap:10px;padding:9px 22px;border-radius:26px;background:linear-gradient(#b3241d,#8d1a14);color:#fdf3e0;border:1px solid #7d1710;box-shadow:0 4px 0 #6d130d;cursor:pointer}
+.imgCta .mbText{display:flex;flex-direction:column;text-align:left;line-height:1.25}
+.imgCta .mbText b{font-family:KaiTi,serif;font-size:16px;letter-spacing:2px}
+.imgCta .mbText small{font-size:10px;opacity:.85}
+.imgCta .linkBtn{background:none;border:none;color:#8a6644;font-size:11.5px;text-decoration:underline dotted;cursor:pointer}
+@media (max-width:840px){.imgCta{display:flex}}
