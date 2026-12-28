@@ -17,7 +17,7 @@ const NODES=[[1018,818],[337,790],[637,732],[352,520],[490,305],[688,327],[680,1
 const LEGS=[
 [[1018,818],[950,840],[870,856],[780,866],[690,866],[600,862],[510,850],[440,836],[400,820],[360,800],[337,790]],
 [[337,790],[420,798],[500,790],[560,770],[600,748],[637,732]],
-[[637,732],[642,686],[618,656],[586,628],[546,602],[500,578],[452,556],[404,538],[374,526],[352,520]],
+[[637,732],[646,690],[624,660],[590,634],[548,610],[504,588],[458,566],[414,552],[384,546],[360,532],[352,520]],
 [[352,520],[340,480],[330,440],[335,400],[370,370],[410,345],[450,325],[490,305]],
 [[490,305],[540,310],[600,318],[650,325],[688,327]],
 [[688,327],[660,300],[640,270],[645,240],[660,215],[680,195]]];
@@ -124,7 +124,7 @@ function film(i){
    <div class="stCtl"><div class="stProg"><i id="bar"></i></div><div class="stCtlRow">
      <button class="stHit" id="pause">暂停</button>
      <button class="stHit" id="replay">重播</button>
-     <button class="stHit" id="full">全屏</button>
+     <button class="stHit" id="skip2">跳过</button>
      <button class="stHit" id="skip">跳过</button>
      <label class="stRate">倍速<select id="rate"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
      <span class="stTime" id="time">加载中</span>
@@ -136,7 +136,7 @@ function film(i){
  }else{
   head=`<div class="chHead"><p class="chMeta">${opening?'序章 · 时间回溯':`第 ${i+1} 站 · ${s.date}`}</p><h2 class="chTitle">${opening?'从 2026 回到 1934':s.place+' · '+s.title}</h2>${opening?'':`<span class="chSeal" aria-hidden="true">${SEALS[i]}</span>`}</div>`;
   railH=opening?'':rail();
-  stageH=`<div class="stage filmFrame">${opening?`<span class="filmTag">${CPID(i,opening)}</span>`:""}<video id="film" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video><div class="capBar"><span class="capTag">电报</span><p id="teleText"></p></div><button class="bigPlay" id="bigPlay" hidden>▶ 点击播放</button><div class="loadTip" id="loadTip"><img src="${POSES.run}" alt=""><span id="loadTipText">视频加载中…</span></div><div class="filmBar"><button id="pause">暂停</button><button id="replay">重播</button><button id="full">全屏</button><button id="skip">跳过</button><label class="rateBox">倍速 <select id="rate"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><div class="progress"><i id="bar"></i></div><span id="time">加载中</span></div></div>`;
+  stageH=`<div class="stage filmFrame">${opening?`<span class="filmTag">${CPID(i,opening)}</span>`:""}<video id="film" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video><div class="capBar"><span class="capTag">电报</span><p id="teleText"></p></div><button class="bigPlay" id="bigPlay" hidden>▶ 点击播放</button><div class="loadTip" id="loadTip"><img src="${POSES.run}" alt=""><span id="loadTipText">视频加载中…</span></div><div class="filmBar"><button id="pause">暂停</button><button id="replay">重播</button><button id="skip">跳过</button><label class="rateBox">倍速 <select id="rate"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><div class="progress"><i id="bar"></i></div><span id="time">加载中</span></div></div>`;
  }
  main.innerHTML=`<section class="screen station${useImg?' isImg':''}">${head}${railH}${stageH}<div id="after" class="choices" hidden></div>${useImg?'':'<p class="muted">本段视频播放结束后出现选择。</p>'}</section>`;
  main.querySelectorAll('.stNav [data-hot], .stExtra [data-hot]').forEach(b=>b.onclick=()=>{let k=b.dataset.hot;
@@ -167,14 +167,6 @@ function film(i){
   loadTip.hidden=true;$('time').textContent='视频加载失败，请刷新页面后重试。'};
  $('pause').onclick=()=>{if(finished){finished=false;$('after').hidden=true;v.currentTime=start;return}if(v.paused)play();else v.pause()};
  $('replay').onclick=()=>{finished=false;$('after').hidden=true;if(Math.abs(v.currentTime-start)<.02)play();else v.currentTime=start};
- $('full').onclick=()=>{
-  if(document.fullscreenElement){document.exitFullscreen();return}
-  if(v.webkitEnterFullscreen&&!v.requestFullscreen){v.webkitEnterFullscreen();return}
-  const go=()=>{v.controls=true;v.style.objectFit='contain';v.requestFullscreen?.().catch?.(()=>{})};
-  if(v.paused)play();
-  go();
- };
- document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){v.controls=false;v.style.objectFit=''}});
  v.src=SOURCES[0]+'?edition=12';v.load();
 }
 
