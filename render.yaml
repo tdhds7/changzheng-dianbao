@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: long-march-interactive
+    runtime: node
+    # 免费实例：0 元。15 分钟无访问会休眠（首次打开等 30-60 秒），
+    # 服务重启后留言会清空。要永久保存留言，把 plan 改成 starter 并加回 disk（见 README“升级为付费方案”）
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: HOST
+        value: 0.0.0.0
+      # 留言审核口令：在 Render 后台手动填写，不要写进代码
+      - key: ADMIN_TOKEN
+        sync: false

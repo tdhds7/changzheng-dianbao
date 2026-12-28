@@ -1,0 +1,13 @@
+# 上线只需要 media/opening.mp4（约 40MB）和 media/poster.jpg
+media/opening.webm
+media/*.tmp
+
+# 原始 197MB 视频分片，仅留作本地备份，不要上传
+parts/
+
+# 本地工具与调试产物
+_tools/
+*.sqlite
+*.sqlite-*
+messages.sqlite
+node_modules/
