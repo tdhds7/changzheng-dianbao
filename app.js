@@ -1,6 +1,7 @@
-const CHAPTERS=[[0,21.554],[21.554,45.978],[45.978,78.248],[78.248,113.446],[113.446,140.198],[140.198,176.044],[176.044,212.766]];
+const CHAPTERS=[[0,21.567],[21.567,46.0],[46.0,78.267],[78.267,113.467],[113.467,140.234],[140.234,176.08],[176.08,212.813]];
 const $=id=>document.getElementById(id),main=$('main'),modal=$('modal');
-let step=-1,historyPath=[],sound=true,screen='cover',video=null,wasPlaying=false;
+let step=-1,historyPath=[],sound=true,screen='cover',video=null,wasPlaying=false,rate=1;
+try{let r=+(localStorage.getItem('lmRate')||1);if([0.75,1,1.25,1.5,2].includes(r))rate=r}catch{}
 const variants=[
  null,
  [['对照出发背景与原定计划','整理群众见闻与沿途支援'],['从群众见闻理解形势变化','对照原定会合计划']],
@@ -35,9 +36,12 @@ function rail(){return '<div class="rail">'+SCENES.map((s,i)=>`<span class="${i=
 const SOURCES=['media/opening.mp4','media/opening.webm'];
 function film(i){
  stop();step=i;screen='film';if(i>=0)reached=Math.max(reached,i);let opening=i<0,s=opening?null:SCENES[i],range=CHAPTERS[i+1],start=range[0],end=range[1];
- main.innerHTML=`<section class="screen"><p class="eyebrow">${opening?'序章 · 时间回溯':`第 ${i+1} 站 · ${s.date}`}</p><h2>${opening?'从 2026 回到 1934':s.place+' · '+s.title}</h2>${opening?'':rail()}<div class="stage"><video id="film" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video><button class="bigPlay" id="bigPlay" hidden>▶ 点击播放</button><p class="loadTip" id="loadTip">视频加载中…</p></div><div class="stageControls"><button id="pause">暂停</button><button id="replay">重播</button><button id="full">全屏</button><div class="progress"><i id="bar"></i></div><span id="time">加载中</span></div><div id="after" class="choices" hidden></div><p class="muted">本段视频播放结束后出现选择。</p></section>`;
- video=$('film');let v=video,finished=false,ready=false,frame=0,srcIndex=0;v.muted=!sound;
- const bigPlay=$('bigPlay'),loadTip=$('loadTip');
+ main.innerHTML=`<section class="screen"><p class="eyebrow">${opening?'序章 · 时间回溯':`第 ${i+1} 站 · ${s.date}`}</p><h2>${opening?'从 2026 回到 1934':s.place+' · '+s.title}</h2>${opening?'':rail()}<div class="stage"><video id="film" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video><button class="bigPlay" id="bigPlay" hidden>▶ 点击播放</button><p class="loadTip" id="loadTip">视频加载中…</p></div><div class="stageControls"><button id="pause">暂停</button><button id="replay">重播</button><button id="full">全屏</button><button id="skip">跳过</button><label class="rateBox">倍速 <select id="rate"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><div class="progress"><i id="bar"></i></div><span id="time">加载中</span></div><div id="after" class="choices" hidden></div><p class="muted">本段视频播放结束后出现选择。</p></section>`;
+ video=$('film');let v=video,finished=false,ready=false,frame=0,srcIndex=0;v.muted=!sound;v.playbackRate=rate;
+ const bigPlay=$('bigPlay'),loadTip=$('loadTip'),rateSel=$('rate'),skipBtn=$('skip');
+ rateSel.value=String(rate);
+ rateSel.onchange=()=>{rate=+rateSel.value||1;if(video===v)v.playbackRate=rate;try{localStorage.setItem('lmRate',rate)}catch{}};
+ skipBtn.onclick=()=>{if(!active()||finished)return;complete()};
  function active(){return video===v&&v.isConnected}
  function complete(){if(!active()||finished)return;finished=true;v.pause();$('bar').style.width='100%';$('time').textContent='播放结束';$('pause').textContent='继续';reveal(i)}
  function update(){if(!active())return;let p=Math.max(0,Math.min(1,(v.currentTime-start)/(end-start)));$('bar').style.width=(p*100)+'%';
@@ -48,19 +52,19 @@ function film(i){
  bigPlay.onclick=()=>{bigPlay.hidden=true;play()};
  v.onloadedmetadata=()=>{if(!active())return;if(start>.01){v.currentTime=start}else{ready=true;play()}};
  v.onseeked=()=>{if(!active())return;ready=true;play()};
- v.oncanplay=()=>{if(active()){loadTip.hidden=true}};
+ v.oncanplay=()=>{if(active()){loadTip.hidden=true;v.playbackRate=rate}};
  v.onwaiting=()=>{if(active()){loadTip.hidden=false;loadTip.textContent='缓冲中…'}};
- v.onplaying=()=>{if(active()){loadTip.hidden=true}};
- v.ontimeupdate=update;v.onplay=()=>{if(!active())return;bigPlay.hidden=true;$('pause').textContent='暂停';$('time').textContent='播放中';cancelAnimationFrame(frame);frame=requestAnimationFrame(tick)};
+ v.onplaying=()=>{if(active()){loadTip.hidden=true;v.playbackRate=rate}};
+ v.ontimeupdate=update;v.onplay=()=>{if(!active())return;v.playbackRate=rate;bigPlay.hidden=true;$('pause').textContent='暂停';$('time').textContent='播放中';cancelAnimationFrame(frame);frame=requestAnimationFrame(tick)};
  v.onpause=()=>{if(active()&&!finished){$('pause').textContent='继续';$('time').textContent='已暂停'}};
  v.onended=complete;
  v.onerror=()=>{if(!active())return;
-  if(srcIndex<SOURCES.length-1){srcIndex++;ready=false;v.src=SOURCES[srcIndex]+'?edition=10';v.load();$('time').textContent='正在切换播放格式…';return}
+  if(srcIndex<SOURCES.length-1){srcIndex++;ready=false;v.src=SOURCES[srcIndex]+'?edition=12';v.load();$('time').textContent='正在切换播放格式…';return}
   loadTip.hidden=true;$('time').textContent='视频加载失败，请刷新页面后重试。'};
  $('pause').onclick=()=>{if(finished){finished=false;$('after').hidden=true;v.currentTime=start;return}if(v.paused)play();else v.pause()};
  $('replay').onclick=()=>{finished=false;$('after').hidden=true;if(Math.abs(v.currentTime-start)<.02)play();else v.currentTime=start};
  $('full').onclick=()=>{if(v.webkitEnterFullscreen){v.webkitEnterFullscreen();return}let el=document.querySelector('.stage');if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen?.()};
- v.src=SOURCES[0]+'?edition=10';v.load();
+ v.src=SOURCES[0]+'?edition=12';v.load();
 }
 
 function reveal(i){let box=$('after');box.hidden=false;if(i<0){box.innerHTML='<button class="primary" id="next">进入 1934 年 · 于都</button>'; $('next').onclick=()=>film(0);return}
