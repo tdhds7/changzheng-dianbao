@@ -414,3 +414,46 @@ main{min-height:62vh}
 .wallGrid{display:block;columns:3;column-gap:12px}
 .wallVert{right:-22px;font-size:13px;letter-spacing:6px;opacity:.62}
 @media(max-width:1180px){.wallVert{display:none}}
+
+/* ===== 与概念图对齐（v41）===== */
+.homeStage{grid-template-columns:116px minmax(0,1fr) 286px;gap:16px;padding-bottom:34px}
+.stageLeft{gap:5px}
+.trailV{padding-left:16px;gap:12px;border-left:2px dotted #b58a5c}
+.trailV li{gap:6px;padding:5px 8px 5px 7px;border-radius:4px;font-size:12.5px;letter-spacing:.6px;color:#f7e9cc;background:linear-gradient(165deg,#5d4128,#3b2718);box-shadow:0 2px 0 #291a0f,0 3px 9px #6b4a2a30;border:1px solid #6d4b2d}
+.trailV li::before{left:-22px;width:8px;height:8px;background:#b3241d;box-shadow:0 0 0 3px #f4e7ca}
+.trailV .ic{width:15px;height:15px;color:#e9d5b0;opacity:.92}
+.yearTop,.yearBottom{font-size:20px;letter-spacing:1.2px}
+.mapSheet{padding:9px 9px 3px}
+.mapSheet .mapwalk svg{display:block;width:100%;height:auto}
+.mapFoot{font-size:10px}
+.stageRight{gap:13px;padding-top:2px}
+.archCard{padding:13px 52px 13px 12px;gap:11px;border-radius:2px;background:linear-gradient(#faf2e0,#f0dfbd)}
+.archCard b{font-size:16.5px;letter-spacing:.5px}
+.archCard small{font-size:10.5px;line-height:1.5;color:#8a6f52}
+.archCard .ic{width:29px;height:29px;color:#8a6644}
+.archStamp{right:11px;padding:5px 5px;font-size:12.5px;letter-spacing:2px;border-radius:1px;opacity:.92;transform:translateY(-50%) rotate(-5deg)}
+.stageMascot{margin-left:-40px;margin-top:-2px;justify-content:flex-end}
+.stageMascot img{width:204px;filter:drop-shadow(0 10px 14px #6b4a2a3d)}
+.floatNote{left:auto;right:8px;bottom:26px;font-size:11px}
+@media (max-width:1000px){
+ .homeStage{grid-template-columns:104px minmax(0,1fr) 252px;gap:12px}
+ .stageMascot{margin-left:-24px}
+ .stageMascot img{width:172px}
+ .archCard{padding:11px 46px 11px 10px}
+ .archCard b{font-size:15px}
+}
+@media (max-width:760px){
+ .stageMascot{margin-left:0}
+ .stageMascot img{width:150px}
+}
+
+/* 首屏 CTA 移到地图下方 */
+.mapCta{display:flex;flex-direction:column;align-items:center;gap:7px;margin:8px 0 0}
+.mapCta .marchBtn{display:flex;align-items:center;gap:10px;padding:9px 22px;border-radius:26px;background:linear-gradient(#b3241d,#8d1a14);color:#fdf3e0;border:1px solid #7d1710;box-shadow:0 4px 0 #6d130d,0 8px 18px #8d1a1440;cursor:pointer;font-weight:400}
+.mapCta .marchBtn:hover{transform:translateY(-1px);box-shadow:0 5px 0 #6d130d,0 10px 22px #8d1a1450}
+.mapCta .mbText{display:flex;flex-direction:column;line-height:1.25;text-align:left}
+.mapCta .mbText b{font-family:"KaiTi",serif;font-size:17px;letter-spacing:2px;white-space:normal}
+.mapCta .mbText small{font-size:10.5px;opacity:.85;white-space:normal}
+.mapCta .mbArrow{font-size:13px;opacity:.9}
+.mapCta .linkBtn{background:none;border:none;color:#8a6644;font-size:11.5px;text-decoration:underline dotted;cursor:pointer;letter-spacing:1px}
+.mapCta .linkBtn:hover{color:#b3241d}
