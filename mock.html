@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>概念图原样版 · 长征电报</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#241708;font-family:system-ui,"Microsoft YaHei",sans-serif;color:#f0e2c6}
+  .bar{position:fixed;left:0;right:0;top:0;z-index:9;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:8px 12px;background:#1a1006ee;border-bottom:1px solid #4a3620;font-size:13px;backdrop-filter:blur(6px)}
+  .bar b{font-family:KaiTi,serif;font-size:15px;letter-spacing:1px}
+  .bar .sp{flex:1}
+  .bar a,.bar button{appearance:none;border:1px solid #6b4a2a;background:#3a2716;color:#f0e2c6;
+    padding:4px 10px;border-radius:14px;font-size:12px;cursor:pointer;text-decoration:none}
+  .bar button.on{background:#b3241d;border-color:#b3241d;color:#fff8e8}
+  .wrap{max-width:1600px;margin:46px auto 0;padding:0 0 24px}
+  .stage{position:relative;line-height:0}
+  .stage img{width:100%;display:block}
+  .hs{position:absolute;border:0;background:#ffffff08;cursor:pointer;border-radius:6px;
+     box-shadow:inset 0 0 0 1px #ffffff00;transition:.15s}
+  .hs:hover{background:#ffffff1a;box-shadow:inset 0 0 0 1px #ffffff55}
+  .hs::after{content:attr(data-tip);position:absolute;left:6px;bottom:6px;font:11px/1.4 system-ui;
+     color:#fff;background:#000000a8;padding:2px 7px;border-radius:10px;opacity:0;transition:.15s;white-space:nowrap}
+  .hs:hover::after{opacity:1}
+  .tip{margin:10px 12px 0;font-size:12.5px;line-height:1.7;color:#d6c3a0}
+  .tip i{color:#f3c98a;font-style:normal}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>概念图原样版</b>
+  <span class="sp"></span>
+  <button data-i="0">① 首屏</button>
+  <button data-i="1">② 站点页</button>
+  <button data-i="2">③ 记录册</button>
+  <button data-i="3">④ 留言墙</button>
+  <a href="/?v=44">去真实网页 →</a>
+</div>
+<div class="wrap">
+  <div class="stage" id="stage"></div>
+  <p class="tip" id="tip"></p>
+</div>
+<script>
+// 四张概念图：把原图直接铺满，看“一模一样”长什么样
+const IMGS = ['media/ref_p0.jpg','media/ref_p1.jpg','media/ref_p2.jpg','media/ref_p3.jpg'];
+const TIPS = [
+  '这是把 <i>首屏概念图</i> 直接当页面的效果：所有文字、地图、印章都是<b>图里的像素</b>，不能选中、不能改字，手机上整张图会等比缩小，站名会看不清。悬停地图区可以看到入口位置。',
+  '这是 <i>站点页概念图</i>：视频画框、控制条、“03/遵义”角标全是画出来的，真实视频要另外盖在上面，位置只能硬编码。',
+  '这是 <i>记录册概念图</i>：条目 01–04 的内容是假的，真实记录要替换成你的选择结果，字号位置只能靠坐标硬贴。',
+  '这是 <i>留言墙概念图</i>：三色电报单上的寄语是画出来的，真实留言数量一变、长短一变，瀑布流就会和这张图对不上。'
+];
+// 每张图上的可点热区（百分比坐标，按图内容摆）
+const HOTSPOTS = [
+  {i:0, r:[15,11,60,80], tip:'地图区 → 真实网页里这里是「重走长征路」入口', go:'/?v=44'},
+  {i:0, r:[60,5,14,7],   tip:'顶栏「公共留言墙」', go:'/?v=44'},
+  {i:1, r:[17,24,66,55], tip:'视频画框 → 真实网页里是可播放的视频', go:'/?v=44'},
+  {i:2, r:[60,10,38,80], tip:'记录册抽屉 → 真实网页里是可翻页记录', go:'/?v=44'},
+  {i:3, r:[64,24,30,62], tip:'写寄语卡片 → 真实网页里是可填写表单', go:'/?v=44'}
+];
+const stage = document.getElementById('stage'), tip = document.getElementById('tip');
+let cur = 0;
+function render(i){
+  cur = i;
+  stage.innerHTML = '<img src="'+IMGS[i]+'" alt="概念图 '+i+'">';
+  HOTSPOTS.filter(h=>h.i===i).forEach(h=>{
+    const b = document.createElement('button');
+    b.className = 'hs'; b.dataset.tip = h.tip;
+    b.style.cssText += `left:${h.r[0]}%;top:${h.r[1]}%;width:${h.r[2]}%;height:${h.r[3]}%`;
+    b.onclick = ()=>location.href = h.go;
+    stage.appendChild(b);
+  });
+  tip.innerHTML = TIPS[i];
+  document.querySelectorAll('.bar button').forEach(x=>x.classList.toggle('on', +x.dataset.i===i));
+}
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>render(+b.dataset.i));
+render(0);
+</script>
+</body>
+</html>
