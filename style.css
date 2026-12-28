@@ -667,6 +667,12 @@ body.imgcover .stFill img{width:min(1080px,90%);height:auto;opacity:.9;filter:se
 .fsStage .fsHot.hWall{left:73.5%;top:4.4%;width:9.8%;height:6.2%}
 .fsStage .fsHot.hSound{left:84.5%;top:4.4%;width:10.2%;height:6.2%}
 .fsStage .fsHot.hLedger{left:75.4%;top:43.2%;width:22.4%;height:13.6%;border-radius:6px}
+.fsStage .fsHot.hS0,.fsStage .fsHot.hS1,.fsStage .fsHot.hS2,.fsStage .fsHot.hS3,.fsStage .fsHot.hS4,.fsStage .fsHot.hS5{left:4.3%;width:9%;height:5%;border-radius:4px}
+.fsStage .fsHot.hS0{top:22.7%}.fsStage .fsHot.hS1{top:31.6%}.fsStage .fsHot.hS2{top:39.5%}
+.fsStage .fsHot.hS3{top:47.6%}.fsStage .fsHot.hS4{top:55.5%}.fsStage .fsHot.hS5{top:63.4%}
+.fsBody{max-width:1680px;margin:0 auto;padding:6px 22px 26px}
+.fsBody .chHead{margin-top:14px}
+.fsBody .stFact,.fsBody .stExtra{margin-top:16px}
 body.fsMode header{display:none}
 body.fsMode main{padding-top:0}
 .fsStage .bigPlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}

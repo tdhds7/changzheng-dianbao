@@ -107,9 +107,9 @@ const SOURCES=['media/opening.mp4','media/opening.webm'];
 function film(i){
  stop();step=i;screen='film';if(i>=0)reached=Math.max(reached,i);let opening=i<0,s=opening?null:SCENES[i],range=CHAPTERS[i+1],start=range[0],end=range[1];
  const useImg=location.search.includes('imgstation')&&window.innerWidth>=720&&!opening; // 站点页默认回到代码版（与序章一致），加 ?imgstation=1 可看图片壳
- const useShell=!location.search.includes('noshell')&&window.innerWidth>=900&&opening; // 序章：概念页外框 + 中间嵌视频（?noshell=1 回到旧版）
+ const useShell=!location.search.includes('noshell')&&window.innerWidth>=900; // 概念页外框 + 中间嵌视频（?noshell=1 回到旧版）
  const CPID=(i,opening)=>opening?'序 / 1934':'0'+(i+1)+' / '+SCENES[i].place;
- let head='',railH='',stageH='';
+ let head='',railH='',stageH='',factH='',extraH='';
  if(useImg){
   head='';
   stageH=`<div class="stStage"><img class="stBg" src="media/st_base.jpg" alt="长征电报 · 站点页底图">
@@ -135,12 +135,16 @@ function film(i){
   <div class="stExtra"><div class="stMile"><span class="stMileLabel">旅程进度</span><span class="stDots">${SCENES.map((x,k)=>`<i class="${k<i?'done':k===i?'on':''}"></i>`).join('')}</span><b>${i+1} / 6</b><small>${i<5?'下一站 · '+safe(SCENES[i+1].place):'前方 · 陕北'}</small></div><div class="stJumps"><button data-hot="ledger">记录册</button><button data-hot="wall">留言墙</button><button data-hot="mapBtn">旅程地图</button></div></div>
   <div class="stFill"><img src="media/march.png" alt="红军长征行军剪影"></div>`;
  }else if(useShell){
-  head='';railH='';
+  head=`<div class="chHead"><p class="chMeta">${opening?'序章 · 时间回溯':`第 ${i+1} 站 · ${s.date}`}</p><h2 class="chTitle">${opening?'从 2026 回到 1934':s.place+' · '+s.title}</h2>${opening?'':`<span class="chSeal" aria-hidden="true">${SEALS[i]}</span>`}</div>`;
+  railH='';
+  factH=opening?'':`<div class="stFact"><div class="stFactHead"><b>历史卡片 · ${safe(s.date)}</b><span class="stFactSeal" aria-hidden="true">史实</span></div><p>${safe(s.fact)}</p><div class="stFactFoot"><span class="stKeys">${s.tokens.map(t=>`<i>${safe(t)}</i>`).join('')}</span><a href="${s.url}" target="_blank" rel="noreferrer">原文出处 ↗</a></div></div>`;
+  extraH=opening?'':`<div class="stExtra"><div class="stMile"><span class="stMileLabel">旅程进度</span><span class="stDots">${SCENES.map((x,k)=>`<i class="${k<i?'done':k===i?'on':''}"></i>`).join('')}</span><b>${i+1} / 6</b><small>${i<5?'下一站 · '+safe(SCENES[i+1].place):'前方 · 陕北'}</small></div><div class="stJumps"><button data-hot="ledger">记录册</button><button data-hot="wall">留言墙</button><button data-hot="mapBtn">旅程地图</button></div></div>`;
   stageH=`<div class="fsStage"><video id="film" class="fsVideo" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video>
    <button class="fsHot hMap" data-hot="mapBtn" aria-label="旅程地图"></button>
    <button class="fsHot hWall" data-hot="wall" aria-label="公共留言墙"></button>
    <button class="fsHot hSound" data-hot="sound" aria-label="声音开启"></button>
    <button class="fsHot hLedger" data-hot="ledger" aria-label="记录员手记"></button>
+   ${opening?'':SCENES.map((x,k)=>`<button class="fsHot hS${k}" data-hot="s${k}" aria-label="${safe(x.place)}"></button>`).join('')}
    <div class="capBar"><span class="capTag">电报</span><p id="teleText"></p></div>
    <button class="bigPlay" id="bigPlay" hidden>▶ 点击播放</button>
    <div class="loadTip" id="loadTip"><img src="${POSES.run}" alt=""><span id="loadTipText">视频加载中…</span></div>
@@ -150,9 +154,13 @@ function film(i){
   railH=opening?'':rail();
   stageH=`<div class="stage filmFrame">${opening?`<span class="filmTag">${CPID(i,opening)}</span>`:""}<video id="film" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video><div class="capBar"><span class="capTag">电报</span><p id="teleText"></p></div><button class="bigPlay" id="bigPlay" hidden>▶ 点击播放</button><div class="loadTip" id="loadTip"><img src="${POSES.run}" alt=""><span id="loadTipText">视频加载中…</span></div><div class="filmBar"><button id="pause">暂停</button><button id="replay">重播</button><button id="skip">跳过</button><label class="rateBox">倍速 <select id="rate"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><div class="progress"><i id="bar"></i></div><span id="time">加载中</span></div></div>`;
  }
- document.body.classList.toggle("fsMode",!!useShell); main.innerHTML=`<section class="screen station${useImg?' isImg':''}${useShell?' isShell':''}">${head}${railH}${stageH}<div id="after" class="choices" hidden></div>${useImg||useShell?'':'<p class="muted">本段视频播放结束后出现选择。</p>'}</section>`;
+ document.body.classList.toggle("fsMode",!!useShell);
+ main.innerHTML=useShell
+  ?`<section class="screen station isShell">${stageH}<div class="fsBody">${head}${factH}${extraH}<div id="after" class="choices" hidden></div></div></section>`
+  :`<section class="screen station${useImg?' isImg':''}">${head}${railH}${stageH}<div id="after" class="choices" hidden></div>${useImg?'':'<p class="muted">本段视频播放结束后出现选择。</p>'}</section>`;
  main.querySelectorAll('.stNav [data-hot], .stExtra [data-hot], .fsStage [data-hot]').forEach(b=>b.onclick=()=>{let k=b.dataset.hot;
-  if(k==='mapBtn')openMap();else if(k==='wall')openWall();else if(k==='ledger')openLedger();else if(k==='sound')$('soundBtn').click()});
+  if(k==='mapBtn')openMap();else if(k==='wall')openWall();else if(k==='ledger')openLedger();else if(k==='sound')$('soundBtn').click();
+  else if(/^s\d$/.test(k))film(+k.slice(1))});
  video=$('film');typeLine($('teleText'),TYPED[Math.max(0,i)]);let v=video,finished=false,ready=false,frame=0,srcIndex=0;v.muted=!sound;v.playbackRate=rate;
  const bigPlay=$('bigPlay'),loadTip=$('loadTip'),rateSel=$('rate'),skipBtn=$('skip');
  rateSel.value=String(rate);
