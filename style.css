@@ -476,3 +476,119 @@ body.imgcover main{padding:0;max-width:none}
 .imgCta .mbText small{font-size:10px;opacity:.85}
 .imgCta .linkBtn{background:none;border:none;color:#8a6644;font-size:11.5px;text-decoration:underline dotted;cursor:pointer}
 @media (max-width:840px){.imgCta{display:flex}}
+
+/* ===== 站点页：概念图铺底 + 真实视频与控制 ===== */
+body.imgcover header{display:none}
+.station.isImg{max-width:none;margin:0;padding:0}
+.stStage{position:relative;width:100%;max-width:1600px;margin:0 auto;aspect-ratio:1600/715;overflow:hidden;background:#e9d9b8}
+.stBg{display:block;width:100%;height:auto;position:absolute;left:0;top:0}
+.stStage video.stVideo{position:absolute;left:22%;top:44.2%;width:56.4%;height:42.2%;object-fit:cover;background:#120c07;border-radius:2px}
+.stMascot{position:absolute;left:66.1%;top:51%;width:17.2%;filter:drop-shadow(0 6px 10px #3a241033)}
+.stTag{position:absolute;left:22.9%;top:45%;font:clamp(9px,1.05vw,13px)/1.2 "KaiTi",serif;letter-spacing:1px;color:#f4e3c2;text-shadow:0 1px 3px #000a}
+.stCap{position:absolute;left:24%;top:76.4%;width:52%;margin:0;display:flex;align-items:center;gap:6px;font:clamp(9px,1vw,12.5px)/1.5 "KaiTi",serif;color:#f7ead0;text-shadow:0 1px 3px #000c}
+.stCap .capTag{position:static;flex:none;font:10px/1.4 system-ui;padding:1px 5px;border-radius:2px;background:#b3241d;color:#fff5e4;text-shadow:none}
+/* 标题 / 胶囊：用近似纸色的柔和遮罩盖掉图里烘死的文字，写真实的六站内容 */
+.stHead{position:absolute;left:6%;top:11.6%;width:88%;height:21%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 78% 74% at 50% 50%,#f7eed9 0%,#f5ead2 62%,#f3e7cf00 100%);}
+.stMeta{margin:0;font:clamp(10px,1.15vw,15px)/1.4 "KaiTi",serif;letter-spacing:2px;color:#5b3b25;opacity:.9}
+.stTitle{margin:2px 0 0;font:700 clamp(20px,3.4vw,44px)/1.15 "KaiTi","STKaiti",serif;letter-spacing:4px;color:#3a2415;text-align:center}
+.stSeal{position:absolute;right:6%;top:46%;width:clamp(24px,3vw,40px);height:clamp(24px,3vw,40px);display:grid;place-items:center;border:2px solid #b3241d;border-radius:3px;color:#b3241d;font:700 clamp(11px,1.3vw,17px)/1 "KaiTi",serif;transform:rotate(-6deg);opacity:.9}
+.stPills{position:absolute;left:24%;top:33.4%;width:52%;height:5%;display:flex;align-items:center;justify-content:center;gap:clamp(3px,.55vw,9px);
+  background:radial-gradient(ellipse 80% 70% at 50% 50%,#f7eed9 0%,#f5ead2 64%,#f3e7cf00 100%)}
+.stPills span{padding:1px clamp(4px,.55vw,9px);border:1px solid #c2a578;border-radius:12px;font:clamp(8px,.9vw,12px)/1.6 "KaiTi",serif;color:#6b4a2f;white-space:nowrap;background:#f6ecd6b0}
+.stPills span.on{background:#b3241d;border-color:#b3241d;color:#fff5e4}
+.stPills span.far{opacity:.75;border-style:dashed}
+.stBigPlay{left:41%;top:60%;position:absolute}
+.stLoad{position:absolute;left:36%;top:58%;width:28%}
+.stProg{position:absolute;left:23.2%;top:89.4%;width:72.4%;height:clamp(3px,.42vw,5px);background:#00000066;border-radius:3px;overflow:hidden}
+.stProg i{display:block;height:100%;width:0;background:#b3241d;box-shadow:0 0 6px #b3241d}
+.stCtl{position:absolute;left:21.8%;top:91.4%;width:57.2%;display:flex;align-items:center;gap:clamp(4px,.8vw,14px);
+  padding:clamp(2px,.35vw,5px) clamp(4px,.7vw,10px);background:#241608;border-radius:0 0 3px 3px}
+.stCtl button{appearance:none;border:0;background:none;color:#f3e4c6;font:clamp(8px,.95vw,12.5px)/1.5 system-ui;padding:1px 2px;cursor:pointer;white-space:nowrap}
+.stCtl button:hover{color:#ffd28a}
+.stRate{display:flex;align-items:center;gap:3px;color:#f3e4c6;font:clamp(8px,.95vw,12.5px)/1.5 system-ui;margin-left:auto}
+.stRate select{appearance:none;background:#3a2413;color:#f7e7c6;border:1px solid #6b4a2a;border-radius:3px;font-size:inherit;padding:0 3px}
+.stTime{color:#f3e4c6;font:clamp(8px,.95vw,12px)/1.5 system-ui;min-width:5.4em;text-align:right;white-space:nowrap}
+.stNav{position:absolute;left:37%;top:1.4%;width:61%;height:7.4%;display:flex;align-items:center;justify-content:flex-end;
+  background:linear-gradient(90deg,#4a2c16cc 0%,#3b2110f2 30%,#3b2110f2 100%);border-radius:2px}
+.stNavIn{display:flex;align-items:center;gap:clamp(4px,.7vw,10px);padding-right:2%}
+.stNavBtn{appearance:none;border:1px solid #7a5330;background:#f6e7c7;color:#4a2c16;border-radius:14px;
+  font:clamp(8px,1vw,13px)/1.4 "KaiTi",serif;letter-spacing:1px;padding:2px clamp(6px,1vw,12px);cursor:pointer}
+.stNavBtn:hover{background:#fff3d8;border-color:#b3241d;color:#b3241d}
+@media (max-width:900px){
+ .station.isImg{padding:0}
+ .stCtl{gap:6px}
+}
+
+/* 站点壳：几何校准（裁切到 710/900，控制条压在图上木条位置） */
+.stStage{aspect-ratio:1600/710}
+.stHead{left:4%;top:11.2%;width:92%;height:25%;
+  background:radial-gradient(ellipse 84% 80% at 50% 50%,#f7eeda 0%,#f5e9d1 68%,#f3e7cf00 100%)}
+.stHead .stSeal{right:6%;top:34%}
+.stPills{left:19%;top:31.6%;width:62%;height:8%;
+  background:radial-gradient(ellipse 86% 80% at 50% 50%,#f7eeda 0%,#f5e9d1 72%,#f3e7cf00 100%)}
+.stStage video.stVideo{top:44.8%;height:42.8%}
+.stMascot{top:52.4%}
+.stTag{top:45.9%}
+.stCap{top:77%}
+.stProg{top:89.2%;height:clamp(3px,.4vw,5px)}
+.stCtl{left:21.8%;top:91.4%;width:57.2%;display:block;padding:clamp(2px,.4vw,4px) clamp(5px,.8vw,11px);
+  background:#241608;border-radius:0 0 3px 3px}
+.stCtlRow{display:flex;align-items:center;gap:clamp(4px,.7vw,13px)}
+.stHit{appearance:none;border:0;background:none;color:#f3e4c6;font:clamp(9px,1vw,12.5px)/1.6 system-ui;
+  padding:0;cursor:pointer;white-space:nowrap}
+.stHit:hover{color:#ffd28a}
+.stTime{margin-left:auto;min-width:4.6em}
+
+/* 站点壳 v48：改用去字空白底图，真实标题/胶囊直接落在纸面上 */
+.stStage{aspect-ratio:1600/700}
+.stHead{left:6%;top:9.4%;width:88%;height:23%;background:none}
+.stHead .stMeta{color:#5b3b25}
+.stHead .stTitle{color:#33210f;text-shadow:0 1px 0 #fbf2dd}
+.stHead .stSeal{right:8%;top:30%}
+.stPills{left:19%;top:31.4%;width:62%;height:7.6%;background:none}
+.stStage video.stVideo{top:45.4%;height:43.4%}
+.stMascot{top:53.1%}
+.stTag{top:46.4%}
+.stCap{top:78.3%}
+.stProg{top:90.9%}
+.stCtl{top:93.1%}
+
+/* 站点壳 v49：裁切到 690/900，控制条完全落在框内 */
+.stStage{aspect-ratio:1600/690}
+.stHead{top:13.5%;height:21%}
+.stHead .stSeal{top:26%}
+.stPills{top:34.4%;height:6.8%}
+.stStage video.stVideo{top:46.1%;height:44.1%}
+.stMascot{top:53.9%}
+.stTag{top:47.1%}
+.stCap{top:79.4%}
+.stProg{top:91.6%}
+.stCtl{top:93.9%;padding:3px 9px 4px}
+
+/* 站点壳 v50：控制条整条盖住框底，内部含进度行 */
+.stCtl{left:20.7%;width:58.8%;top:88.4%;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:4px;
+  padding:4px 10px 6px;background:#241608;border-radius:0 0 3px 3px;box-sizing:border-box}
+.stProg{position:static;width:100%;height:clamp(3px,.42vw,5px);background:#4a3423;border-radius:3px;overflow:hidden}
+.stProg i{display:block;height:100%;width:0;background:#b3241d}
+
+/* 站点壳 v51：控制条贴合视频宽度，盖在木条位置 */
+.stCtl{left:22%;width:56.4%;top:auto;bottom:0;height:38px;padding:3px 8px 5px;
+  background:linear-gradient(#2a1a0d,#1c1108);border-top:1px solid #4a3423;border-radius:0 0 2px 2px}
+.stCtlRow{gap:clamp(3px,.55vw,10px)}
+.stHit,.stRate,.stTime{font-size:clamp(8px,.92vw,11.5px)}
+
+/* 站点壳下方：真实历史卡片带 */
+.stFact{max-width:1600px;margin:0 auto;padding:14px 20px 16px;background:linear-gradient(#f9f1dd,#f1e2c2);
+  border-top:2px solid #d3b78e;box-shadow:inset 0 1px 0 #fffaf0,0 6px 16px #6b4a2a18;position:relative}
+.stFactHead{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid #ddc7a3}
+.stFactHead b{font:700 clamp(14px,1.5vw,19px)/1.4 "KaiTi","STKaiti",serif;letter-spacing:1px;color:#6d3524}
+.stFactSeal{margin-left:auto;padding:3px 8px;border:2px solid #b3241d;border-radius:2px;color:#b3241d;
+  font:700 11px/1.2 "KaiTi",serif;letter-spacing:2px;transform:rotate(-4deg)}
+.stFact p{margin:10px 0 8px;font-size:clamp(12px,1.15vw,14.5px);line-height:1.9;color:#47311f}
+.stFactFoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;color:#8a6f52}
+.stFactFoot .stKeys{display:flex;gap:6px}
+.stFactFoot i{font-style:normal;padding:1px 8px;border:1px solid #cdb08a;border-radius:10px;background:#f6ecd6;color:#6b4a2f}
+.stFactFoot a{margin-left:auto;color:#b3241d;text-decoration:underline dotted}
+.station.isImg #after{max-width:1600px;margin:0 auto;padding:0 20px}
+.station.isImg #after .panel{background:linear-gradient(#f9f1dd,#f1e2c2);border:1px solid #d9c2a0}

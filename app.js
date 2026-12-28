@@ -81,7 +81,38 @@ function rail(){return '<div class="chPills">'+SCENES.map((s,i)=>`<span class="$
 const SOURCES=['media/opening.mp4','media/opening.webm'];
 function film(i){
  stop();step=i;screen='film';if(i>=0)reached=Math.max(reached,i);let opening=i<0,s=opening?null:SCENES[i],range=CHAPTERS[i+1],start=range[0],end=range[1];
- main.innerHTML=`<section class="screen station"><div class="chHead"><p class="chMeta">${opening?'序章 · 时间回溯':`第 ${i+1} 站 · ${s.date}`}</p><h2 class="chTitle">${opening?'从 2026 回到 1934':s.place+' · '+s.title}</h2>${opening?'':`<span class="chSeal" aria-hidden="true">${SEALS[i]}</span>`}</div>${opening?'':rail()}<div class="stage filmFrame"><span class="filmTag">${opening?'序 / 1934':'0'+(i+1)+' / '+s.place}</span><video id="film" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video><div class="capBar"><span class="capTag">电报</span><p id="teleText"></p></div><button class="bigPlay" id="bigPlay" hidden>▶ 点击播放</button><div class="loadTip" id="loadTip"><img src="${POSES.run}" alt=""><span id="loadTipText">视频加载中…</span></div><div class="filmBar"><button id="pause">暂停</button><button id="replay">重播</button><button id="full">全屏</button><button id="skip">跳过</button><label class="rateBox">倍速 <select id="rate"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><div class="progress"><i id="bar"></i></div><span id="time">加载中</span></div></div><div id="after" class="choices" hidden></div><p class="muted">本段视频播放结束后出现选择。</p></section>`;
+ const useImg=!location.search.includes('code=1')&&window.innerWidth>=720&&!opening;
+ const CPID=(i,opening)=>opening?'序 / 1934':'0'+(i+1)+' / '+SCENES[i].place;
+ let head='',railH='',stageH='';
+ if(useImg){
+  head=`<div class="stNav"><div class="stNavIn">${[['旅程地图','mapBtn'],['公共留言墙','wall'],['记录册','ledger'],['声音','sound']].map(([t,k])=>`<button class="stNavBtn" data-hot="${k}">${t}</button>`).join('')}</div></div>`;
+  stageH=`<div class="stStage"><img class="stBg" src="media/st_base.jpg" alt="长征电报 · 站点页底图">
+   <div class="stHead"><p class="stMeta">第 ${i+1} 站 · ${s.date}</p><h2 class="stTitle">${safe(s.place)} · ${safe(s.title)}</h2><span class="stSeal" aria-hidden="true">${SEALS[i]}</span></div>
+   <div class="stPills">${SCENES.map((x,k)=>`<span class="${k===i?'on':''}">${safe(x.place)}</span>`).join('')}<span class="far">陕北</span></div>
+   <video id="film" class="stVideo" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video>
+   <img class="stMascot" src="${POSES.read}" alt="">
+   <span class="stTag">${CPID(i,opening)}</span>
+   <p class="stCap"><span class="capTag">电报</span><span id="teleText"></span></p>
+   <button class="bigPlay stBigPlay" id="bigPlay" hidden>▶ 点击播放</button>
+   <div class="loadTip stLoad" id="loadTip"><img src="${POSES.run}" alt=""><span id="loadTipText">视频加载中…</span></div>
+   <div class="stCtl"><div class="stProg"><i id="bar"></i></div><div class="stCtlRow">
+     <button class="stHit" id="pause">暂停</button>
+     <button class="stHit" id="replay">重播</button>
+     <button class="stHit" id="full">全屏</button>
+     <button class="stHit" id="skip">跳过</button>
+     <label class="stRate">倍速<select id="rate"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+     <span class="stTime" id="time">加载中</span>
+   </div></div>
+  </div>
+  <div class="stFact"><div class="stFactHead"><b>历史卡片 · ${safe(s.date)}</b><span class="stFactSeal" aria-hidden="true">史实</span></div><p>${safe(s.fact)}</p><div class="stFactFoot"><span class="stKeys">${s.tokens.map(t=>`<i>${safe(t)}</i>`).join('')}</span><a href="${s.url}" target="_blank" rel="noreferrer">原文出处 ↗</a></div></div>`;
+ }else{
+  head=`<div class="chHead"><p class="chMeta">${opening?'序章 · 时间回溯':`第 ${i+1} 站 · ${s.date}`}</p><h2 class="chTitle">${opening?'从 2026 回到 1934':s.place+' · '+s.title}</h2>${opening?'':`<span class="chSeal" aria-hidden="true">${SEALS[i]}</span>`}</div>`;
+  railH=opening?'':rail();
+  stageH=`<div class="stage filmFrame"><span class="filmTag">${CPID(i,opening)}</span><video id="film" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video><div class="capBar"><span class="capTag">电报</span><p id="teleText"></p></div><button class="bigPlay" id="bigPlay" hidden>▶ 点击播放</button><div class="loadTip" id="loadTip"><img src="${POSES.run}" alt=""><span id="loadTipText">视频加载中…</span></div><div class="filmBar"><button id="pause">暂停</button><button id="replay">重播</button><button id="full">全屏</button><button id="skip">跳过</button><label class="rateBox">倍速 <select id="rate"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><div class="progress"><i id="bar"></i></div><span id="time">加载中</span></div></div>`;
+ }
+ main.innerHTML=`<section class="screen station${useImg?' isImg':''}">${head}${railH}${stageH}<div id="after" class="choices" hidden></div>${useImg?'':'<p class="muted">本段视频播放结束后出现选择。</p>'}</section>`;
+ main.querySelectorAll('.stNav [data-hot]').forEach(b=>b.onclick=()=>{let k=b.dataset.hot;
+  if(k==='mapBtn')openMap();else if(k==='wall')openWall();else if(k==='ledger')openLedger();else if(k==='sound')$('soundBtn').click()});
  video=$('film');typeLine($('teleText'),TYPED[Math.max(0,i)]);let v=video,finished=false,ready=false,frame=0,srcIndex=0;v.muted=!sound;v.playbackRate=rate;
  const bigPlay=$('bigPlay'),loadTip=$('loadTip'),rateSel=$('rate'),skipBtn=$('skip');
  rateSel.value=String(rate);
@@ -108,7 +139,7 @@ function film(i){
   loadTip.hidden=true;$('time').textContent='视频加载失败，请刷新页面后重试。'};
  $('pause').onclick=()=>{if(finished){finished=false;$('after').hidden=true;v.currentTime=start;return}if(v.paused)play();else v.pause()};
  $('replay').onclick=()=>{finished=false;$('after').hidden=true;if(Math.abs(v.currentTime-start)<.02)play();else v.currentTime=start};
- $('full').onclick=()=>{if(v.webkitEnterFullscreen){v.webkitEnterFullscreen();return}let el=document.querySelector('.stage');if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen?.()};
+ $('full').onclick=()=>{if(v.webkitEnterFullscreen){v.webkitEnterFullscreen();return}let el=document.querySelector('.stage,.stStage');if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen?.()};
  v.src=SOURCES[0]+'?edition=12';v.load();
 }
 
@@ -191,5 +222,5 @@ $('ledgerBtn').onclick=openLedger;
 cover();
 
 /* 首屏用概念图铺底时，隐藏真实顶栏（图里自带顶栏），空间被真实热区接管 */
-new MutationObserver(()=>{document.body.classList.toggle('imgcover',!!main.querySelector('.imgCover'))}).observe(main,{childList:true});
-document.body.classList.toggle('imgcover',!!main.querySelector('.imgCover'));
+new MutationObserver(()=>{document.body.classList.toggle('imgcover',!!main.querySelector('.imgCover, .imgStation, .stStage'))}).observe(main,{childList:true});
+document.body.classList.toggle('imgcover',!!main.querySelector('.imgCover, .imgStation, .stStage'));
