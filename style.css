@@ -646,3 +646,7 @@ body.imgcover .stFill img{width:min(1080px,90%);height:auto;opacity:.9;filter:se
 .stNav .stNavBtn{font-size:13px;padding:6px 14px}
 .stNav{height:17%!important}
 .stHead{top:18%!important}
+/* 路线图：用插图版底图 + 透明热区 */
+.mapwalk .mapBase{display:block;width:100%;height:auto}
+.mapwalk .mapHot{position:absolute;inset:0;width:100%;height:100%}
+.mapSheet .mapTitle,.mapSheet .mapSeal{display:none}
