@@ -592,3 +592,57 @@ body.imgcover header{display:none}
 .stFactFoot a{margin-left:auto;color:#b3241d;text-decoration:underline dotted}
 .station.isImg #after{max-width:1600px;margin:0 auto;padding:0 20px}
 .station.isImg #after .panel{background:linear-gradient(#f9f1dd,#f1e2c2);border:1px solid #d9c2a0}
+body.imgcover main{min-height:0}
+.stStation,.stStage{max-width:1600px;margin:0 auto}
+/* 站点页：整页铺纸色，页脚压在窗口底部，避免下方大片留白 */
+body.imgcover{display:flex;flex-direction:column;min-height:100vh;background:linear-gradient(#f6edda,#f0e4cd 60%,#eadcc2)}
+body.imgcover main{flex:1 0 auto;min-height:0;padding:0}
+body.imgcover footer{margin-top:auto;background:#efe3cb;border-top:1px solid #d5c3a7}
+/* 全屏时视频铺满屏幕 */
+video:fullscreen{width:100vw;height:100vh;object-fit:contain;background:#000}
+/* 站点页顶栏：整条覆盖图上原有导航 */
+.stNav{left:0!important;top:0!important;width:100%!important;height:8.6%!important;display:flex;align-items:center;
+  justify-content:space-between;padding:0 2.4%;gap:12px;
+  background:linear-gradient(#3a2a1c,#2a1c12 70%,#241811);border-bottom:2px solid #a77745;box-sizing:border-box}
+.stBrand{display:flex;align-items:center;gap:9px;color:#f4e4c8;font-family:KaiTi,STKaiti,serif;white-space:nowrap}
+.stBrand i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
+  background:#8d2b22;color:#fbe9cf;font-size:20px;box-shadow:inset 0 0 0 2px #f4e4c8,0 2px 6px #0006}
+.stBrand b{font-size:22px;letter-spacing:3px}
+.stBrand small{display:block;font:9px/1.2 "Microsoft YaHei",sans-serif;letter-spacing:2px;color:#c7ad8b}
+.stNavIn{display:flex;gap:7px;flex-wrap:nowrap}
+.stNav .stNavBtn{background:#4a3524cc;color:#f2e2c6;border:1px solid #7a5c3f;border-radius:20px;
+  padding:5px 12px;font-size:12.5px;line-height:1.2}
+.stNav .stNavBtn:hover{background:#6a4a30;color:#fff}
+/* 历史卡片下方补充带：旅程进度 + 快捷入口 */
+.stExtra{max-width:1600px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:12px 20px 14px;background:#f6ecd6;border-top:1px solid #ddc7a3}
+.stMile{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#7a5f43}
+.stMileLabel{letter-spacing:1px;color:#8d2b22;font-weight:700}
+.stDots{display:flex;gap:6px}
+.stDots i{width:9px;height:9px;border-radius:50%;background:#e2d1b2;border:1px solid #c9ae85}
+.stDots i.done{background:#b98c54;border-color:#9d7440}
+.stDots i.on{background:#8d2b22;border-color:#8d2b22;box-shadow:0 0 0 3px #8d2b2222}
+.stMile b{color:#4a3423}
+.stMile small{color:#8b7358}
+.stJumps{margin-left:auto;display:flex;gap:8px}
+.stJumps button{background:#fdf6e7;border:1px solid #cbb08a;border-radius:18px;padding:5px 13px;font-size:12.5px;color:#6d4a2c}
+.stJumps button:hover{border-color:#8d2b22;color:#8d2b22}
+body.imgcover main{width:100%;max-width:none;margin:0}
+.stNavBtn{white-space:nowrap}
+.stBrand i{width:28px;height:28px;font-size:17px}
+.stBrand b{font-size:20px}
+/* 顶栏整条覆盖，盖住图上原导航 */
+.stNav{left:0!important;top:0!important;width:100%!important;height:14.5%!important;padding:0 2.6%!important}
+.stBrand i{width:30px;height:30px;font-size:18px}
+.stBrand b{font-size:21px}
+/* 页面下部：行军剪影填白 */
+body.imgcover .screen{display:flex;flex-direction:column;flex:1 1 auto}
+body.imgcover .stFill{margin-top:auto;display:flex;justify-content:center;align-items:flex-end;padding:14px 0 6px;overflow:hidden}
+body.imgcover .stFill img{width:min(1080px,90%);height:auto;opacity:.9;filter:sepia(.15)}
+.stFact,.stExtra{width:100%}
+.stNav{height:19%!important}
+.stBrand i{width:34px;height:34px;font-size:19px}
+.stBrand b{font-size:23px}
+.stNav .stNavBtn{font-size:13px;padding:6px 14px}
+.stNav{height:17%!important}
+.stHead{top:18%!important}
