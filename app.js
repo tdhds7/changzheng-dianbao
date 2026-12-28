@@ -24,7 +24,17 @@ let ac=null;
 function beep(f=520,d=.09,v=.05){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch{}}
 function typeLine(el,text){if(!el)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=text;el.classList.add('done');return}
  el.textContent='';let i=0,t=setInterval(()=>{if(!el.isConnected){clearInterval(t);return}el.textContent=text.slice(0,++i);if(i%4===0)beep(920,.018,.016);if(i>=text.length){clearInterval(t);el.classList.add('done');beep(660,.06,.03)}},46)}
-function timelineHtml(){return '<ol class="timeline">'+TRAIL.map(([d,n])=>`<li><i></i><span class="tlDate">${d}</span><span class="tlName">${n}</span></li>`).join('')+'</ol>'}
+const ic=(paths,cls='ic')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const ST_ICONS=[
+ 'M3 20h18M5 20v-8l7-5 7 5v8M10 20v-5h4v5',
+ 'M12 3l7 6H5zM9 9v4h6V9M7 20h10M8 13v7M16 13v7',
+ 'M3 12l9-5 9 5M5 12v8h14v-8M10 20v-5h4v5',
+ 'M2 19l6-11 4 7 3-5 6 9z',
+ 'M3 16h18M5 16c0-5 3-8 7-8s7 3 7 8M8 16v-3M16 16v-3',
+ 'M4 20c0-6 2-9 3-13M9 20c0-4 1-7 2-11M14 20c0-5 1-8 2-12M19 20c0-3 1-5 2-7'
+];
+const ARCH_ICONS=['M6 3h8l4 4v14H6zM14 3v4h4M8 12h7M8 16h5','M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17h14','M3 6h18v12H3zM3 6l9 7 9-7'];
+function timelineHtml(){return '<b class="yearTop">1934.10</b><ol class="trailV">'+TRAIL.slice(0,6).map(([d,n],i)=>`<li>${ic(ST_ICONS[i])}<span>${n}</span></li>`).join('')+'</ol><b class="yearBottom">1936.10</b>'}
 function mapNode(){return `<div class="mapwalk">${ROUTE_MAP}<div class="walker" style="left:${MAP_PTS[0][0]/MAP_VB[0]*100}%;top:${MAP_PTS[0][1]/MAP_VB[1]*100}%"><img src="media/mascot.png" alt="小红军通信员"></div></div>`}
 const STATION_NAMES=['于都','黎平','遵义','夹金山','两河口','草地','吴起镇'];
 function markFootprints(host,unlocked){
@@ -42,16 +52,16 @@ function stopDots(host,unlocked,noFoot){host.querySelectorAll('g[data-stop]').fo
 function placeWalker(host,idx,animate){let w=host.querySelector('.walker');if(!w)return;if(!animate)w.style.transition='none';w.style.left=(MAP_PTS[idx][0]/MAP_VB[0]*100)+'%';w.style.top=(MAP_PTS[idx][1]/MAP_VB[1]*100)+'%';if(!animate){void w.offsetWidth;w.style.transition=''}else{w.classList.add('walking');setTimeout(()=>w.classList.remove('walking'),WALK_MS+80)}}
 function stop(){if(video){video.pause();video=null}}
 function cover(){stop();screen='cover';step=-1;historyPath=[];
- main.innerHTML=`<section class="hero"><div class="heroText"><p class="eyebrow">历史互动纪事 · 90 周年特别篇</p><div class="titleRow"><h1>长征电报</h1><span class="seal" aria-hidden="true">长征电报</span></div><h2>一封未送达的信</h2><p class="lead">从 2026 年回望长征胜利 90 周年。沿着历史路线，听见风雪与岁月，在一次次选择中整理属于你的长征记录。</p><div class="actions"><button class="primary" id="begin">播放开场动画</button><button id="coverWall">浏览公共留言</button></div><p class="muted">约数分钟 · 建议开启声音 · 6 站互动</p></div>${timelineHtml()}<div class="heroRight"><div class="mapbox">${mapNode()}<p>代表性地点及路线示意 · 于都至陕北</p></div><div class="archCol">${ARCH_CARDS.map((c,i)=>`<button class="archCard" data-arch="${i}"><b>${c[0]}</b><small>${c[1]}</small></button>`).join('')}</div><div class="heroMascotRow"><span class="bubble">跟我走，第一站于都</span><img src="${POSES.wave}" alt="Q 版小红军通信员，捧着电报向你挥手"></div></div></section><section class="howto"><div><b>01</b><h3>看一段</h3><p>每一站是一段按配音对齐的短片，可调倍速，也可以直接跳过。</p></div><div><b>02</b><h3>做一次选择</h3><p>读完史实资料再选，我会把这一页盖进记录册，随时可以翻看。</p></div><div><b>03</b><h3>留下一句</h3><p>写给长征，或写给先烈。审核通过后汇入公共留言墙。</p></div></section>`;
+ main.innerHTML=`<section class="homeStage"><div class="stageLeft">${timelineHtml()}<button class="marchBtn" id="begin"><span class="mbArrow">▸</span><span class="mbText"><b>重走长征路</b><small>体验一段伟大的旅程</small></span></button><button class="linkBtn" id="coverWall">浏览公共留言</button><p class="muted tiny">约数分钟 · 建议开启声音 · 6 站互动</p></div><div class="stageCenter"><div class="mapSheet"><span class="mapTitle">长征路线图</span><span class="mapSeal" aria-hidden="true">长征</span>${mapNode()}<p class="mapFoot">代表性地点及路线示意 · 于都至陕北</p></div></div><div class="stageRight">${ARCH_CARDS.map((c,i)=>`<button class="archCard" data-arch="${i}">${ic(ARCH_ICONS[i])}<span class="acText"><b>${c[0]}</b><small>${c[1]}</small></span><span class="archStamp">${['史实','手记','信'][i]}</span></button>`).join('')}<div class="stageMascot"><img src="${POSES.wave}" alt="Q 版小红军通信员捧着电报向你挥手"><span class="floatNote">跟我走，第一站于都</span></div></div><img class="marchStrip" src="media/march.png" alt="红军长征行军剪影"></section><section class="howto"><div><b>01</b><h3>看一段</h3><p>每一站是一段按配音对齐的短片，可调倍速，也可以直接跳过。</p></div><div><b>02</b><h3>做一次选择</h3><p>读完史实资料再选，我会把这一页盖进记录册，随时可以翻看。</p></div><div><b>03</b><h3>留下一句</h3><p>写给长征，或写给先烈。审核通过后汇入公共留言墙。</p></div></section>`;
  $('begin').onclick=()=>film(-1);$('coverWall').onclick=()=>openWall();
  main.querySelectorAll('[data-arch]').forEach(b=>b.onclick=()=>{let a=ARCH_TEXT[+b.dataset.arch];showModal(a[0],'<p>'+a[1]+'</p>')});
  let hero=main.querySelector('.mapwalk');if(hero){stopDots(hero,6,true);placeWalker(hero,0,false)}
  syncLedger();}
-function rail(){return '<div class="rail">'+SCENES.map((s,i)=>`<span class="${i===step?'active':i<step?'done':''}">${i+1} · ${s.place}</span>`).join('')+'<span>陕北</span></div>'}
+function rail(){return '<div class="chPills">'+SCENES.map((s,i)=>`<span class="${i===step?'active':i<step?'done':''}">${s.place}</span>`).join('')+'<span class="far">陕北</span></div>'}
 const SOURCES=['media/opening.mp4','media/opening.webm'];
 function film(i){
  stop();step=i;screen='film';if(i>=0)reached=Math.max(reached,i);let opening=i<0,s=opening?null:SCENES[i],range=CHAPTERS[i+1],start=range[0],end=range[1];
- main.innerHTML=`<section class="screen"><p class="eyebrow">${opening?'序章 · 时间回溯':`第 ${i+1} 站 · ${s.date}`}</p><h2>${opening?'从 2026 回到 1934':s.place+' · '+s.title}</h2>${opening?'':rail()}<div class="tele"><span class="teleTag">电 报</span><p id="teleText"></p></div><div class="stage"><video id="film" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video><button class="bigPlay" id="bigPlay" hidden>▶ 点击播放</button><div class="loadTip" id="loadTip"><img src="${POSES.run}" alt=""><span id="loadTipText">视频加载中…</span></div></div><div class="stageControls"><button id="pause">暂停</button><button id="replay">重播</button><button id="full">全屏</button><button id="skip">跳过</button><label class="rateBox">倍速 <select id="rate"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><div class="progress"><i id="bar"></i></div><span id="time">加载中</span></div><div id="after" class="choices" hidden></div><p class="muted">本段视频播放结束后出现选择。</p></section>`;
+ main.innerHTML=`<section class="screen station"><div class="chHead"><p class="chMeta">${opening?'序章 · 时间回溯':`第 ${i+1} 站 · ${s.date}`}</p><h2 class="chTitle">${opening?'从 2026 回到 1934':s.place+' · '+s.title}</h2>${opening?'':`<span class="chSeal" aria-hidden="true">${SEALS[i]}</span>`}</div>${opening?'':rail()}<div class="stage filmFrame"><span class="filmTag">${opening?'序 / 1934':'0'+(i+1)+' / '+s.place}</span><video id="film" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video><div class="capBar"><span class="capTag">电报</span><p id="teleText"></p></div><button class="bigPlay" id="bigPlay" hidden>▶ 点击播放</button><div class="loadTip" id="loadTip"><img src="${POSES.run}" alt=""><span id="loadTipText">视频加载中…</span></div><div class="filmBar"><button id="pause">暂停</button><button id="replay">重播</button><button id="full">全屏</button><button id="skip">跳过</button><label class="rateBox">倍速 <select id="rate"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><div class="progress"><i id="bar"></i></div><span id="time">加载中</span></div></div><div id="after" class="choices" hidden></div><p class="muted">本段视频播放结束后出现选择。</p></section>`;
  video=$('film');typeLine($('teleText'),TYPED[Math.max(0,i)]);let v=video,finished=false,ready=false,frame=0,srcIndex=0;v.muted=!sound;v.playbackRate=rate;
  const bigPlay=$('bigPlay'),loadTip=$('loadTip'),rateSel=$('rate'),skipBtn=$('skip');
  rateSel.value=String(rate);
@@ -87,14 +97,14 @@ function reveal(i){let box=$('after');box.hidden=false;if(i<0){box.innerHTML='<b
  box.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>choose(i,+b.dataset.choice));
 }
 function choose(i,j){let s=SCENES[i],label=choices(i)[j],beat=BRANCH_BEATS[i][i===0?0:historyPath[i-1].choice][j];historyPath[i]={choice:j,label,place:s.place,feedback:beat};screen='fact';
- main.innerHTML=`<section class="screen"><p class="eyebrow">第 ${i+1} 站 · 记录已收录</p><div class="panel withStamp"><div class="stamp" id="stamp">已收录</div><div class="factHead"><h2>${safe(label)}</h2><span class="siteSeal" aria-hidden="true">${safe(s.place.slice(0,2))}</span></div><p>${safe(beat)}</p><div class="fact"><p class="eyebrow">历史卡片 · ${safe(s.date)}</p><h3>${safe(s.place)} · 真实历史</h3><p>${safe(s.fact)}</p><a href="${safe(s.url)}" target="_blank" rel="noopener">查看资料来源 ↗</a></div><p class="muted">你的选择决定记录重点与后续可选线索。故事中的记录员与信件为虚构，历史事件依据资料呈现。</p><p class="slogan">不忘初心 · 走好新时代的长征路</p><button class="primary" id="next">${i===5?'查看旅程档案':'前往 '+SCENES[i+1].place}</button><span class="panelMascot"><img src="${POSES.read}" alt="Q 版小红军趴在档案堆上看记录"></span></div></section>`;
+ main.innerHTML=`<section class="screen factScreen"><div class="chHead"><p class="chMeta">第 ${i+1} 站 · 记录已收录</p><h2 class="chTitle">${safe(label)}</h2><span class="chSeal" aria-hidden="true">${SEALS[i]}</span></div><p class="factLead">${safe(beat)}</p><div class="factBand"><div class="fbHead"><b>历史卡片</b><small>${safe(s.date)}</small></div><div class="fbBody"><p>${safe(s.fact)}</p><a class="fbSrc" href="${safe(s.url)}" target="_blank" rel="noopener">查看资料来源 ↗</a></div><span class="fbStamp" id="stamp">已收录</span><img class="fbDecor" src="media/march.png" alt=""></div><p class="muted">你的选择决定记录重点与后续可选线索。故事中的记录员与信件为虚构，历史事件依据资料呈现。</p><p class="bandSlogan"><span class="orn">✦</span> 不忘初心 · 走好新时代的长征路 <span class="orn">✦</span></p><div class="actions"><button class="primary" id="next">${i===5?'查看旅程档案':'前往 '+SCENES[i+1].place}</button><img class="panelMascot" src="${POSES.read}" alt="Q 版小红军趴在档案堆上看记录"></div></section>`;
  $('next').onclick=i===5?ending:()=>walkStop(i);
  let st=$('stamp');if(st){setTimeout(()=>st.classList.add('in'),30);setTimeout(()=>{beep(300,.15,.06)},420)}
  syncLedger();
 }
 function walkStop(from){
  stop();screen='map';reached=Math.max(reached,from);let to=from+1;
- main.innerHTML=`<section class="screen"><p class="eyebrow">第 ${to+1} 站即将抵达</p><h2>${SCENES[to].place} · ${SCENES[to].date}</h2><div class="mapbox">${mapNode()}<p class="walkNote" id="walkNote">小通信员背好挎包，从${SCENES[from].place}出发</p></div><div class="actions"><button class="primary" id="arrive">直接前往 ${SCENES[to].place}</button></div></section>`;
+ main.innerHTML=`<section class="screen walkScreen"><div class="chHead"><p class="chMeta">第 ${to+1} 站即将抵达</p><h2 class="chTitle">${SCENES[to].place} · ${SCENES[to].date}</h2></div><div class="mapSheet walkSheet"><span class="mapTitle">长征路线图</span><span class="mapSeal" aria-hidden="true">长征</span>${mapNode()}<p class="walkNote" id="walkNote">小通信员背好挎包，从${SCENES[from].place}出发</p></div><div class="actions"><button class="primary" id="arrive">直接前往 ${SCENES[to].place}</button></div></section>`;
  let host=main.querySelector('.mapwalk');stopDots(host,from);
  placeWalker(host,from,false);
  requestAnimationFrame(()=>requestAnimationFrame(()=>placeWalker(host,to,true)));
@@ -113,7 +123,7 @@ function messageForm(el){el.innerHTML=`<form id="messageForm" class="teleForm"><
 function showModal(title,html){wasPlaying=!!video&&!video.paused;if(wasPlaying)video.pause();$('modalTitle').textContent=title;$('modalBody').innerHTML=html;modal.showModal()}
 function wallPage(kind='',offset=0){
  stop();screen='wall';
- main.innerHTML=`<section class="screen wallPage"><p class="eyebrow">公共留言墙 · 写给长征的话</p><div class="wallTitle"><h1>公共留言墙</h1><p class="wallCount" id="wallCount">正在读取…</p></div><div class="wallLayout"><div class="wallMain"><div class="wallFilter"><label>筛选 <select id="filter"><option value="">全部寄语</option><option>感谢长征</option><option>缅怀先烈</option></select></label><button id="backHome">返回首页</button></div><div class="wallGrid" id="wallGrid"></div><div class="actions" id="wallPager"></div></div><aside class="wallSide"><div id="wallForm"></div><img class="wallMascot" src="${POSES.letter}" alt="Q 版小红军捧着信封"></aside></div></section>`;
+ main.innerHTML=`<section class="screen wallPage"><div class="wallHead"><span class="starOrn" aria-hidden="true">★</span><h1>公共留言墙</h1><span class="starOrn" aria-hidden="true">★</span><p class="wallCount" id="wallCount">正在读取…</p></div><div class="wallLayout"><div class="wallMain"><div class="wallFilter"><label>筛选 <select id="filter"><option value="">全部寄语</option><option>感谢长征</option><option>缅怀先烈</option></select></label><button id="backHome" class="linkBtn">返回首页</button></div><div class="wallGrid" id="wallGrid"></div><div class="actions" id="wallPager"></div></div><aside class="wallSide"><span class="wallVert" aria-hidden="true">山河不忘 · 精神永存</span><div class="writeCard"><span class="wcTitle">写下你的<span>寄语</span></span><p class="wcSub">让信念继续传递</p><div id="wallForm"></div><img class="telegraphArt" src="media/telegraph.png" alt="老式军用电报机与打字机"><p class="wcFoot">一份电报 · 一份敬意</p></div><img class="wallMascot" src="${POSES.letter}" alt="Q 版小红军捧着信封"></aside></div><img class="wallMarch" src="media/march.png" alt="红军长征行军剪影"><p class="bandSlogan"><span class="orn">✦</span> 不忘初心 · 走好新的长征路 <span class="orn">✦</span></p></section>`;
  $('filter').value=kind;$('filter').onchange=e=>wallPage(e.target.value,0);$('backHome').onclick=cover;
  messageForm($('wallForm'));renderWall(kind,offset);
 }
@@ -123,7 +133,7 @@ async function renderWall(kind,offset){
  try{let d=await LM.listMessages(kind,offset);if(!grid.isConnected)return;
   let total=typeof d.total==='number'?d.total:null;
   count.innerHTML=total===null?(d.more?'已收录 24+ 条寄语':'已收录 <b>'+d.items.length+'</b> 条寄语'):'已收录 <b>'+total+'</b> 条寄语';
-  grid.innerHTML=d.items.map(m=>`<article class="note" data-kind="${safe(m.kind)}"><div class="noteHead"><span class="noteTag">电 报</span><time>${safe(m.created.slice(0,10))}</time></div><p>${safe(m.message)}</p><div class="noteFoot"><span>${safe(m.kind)}</span><b>—— ${safe(m.author)}</b></div></article>`).join('')||`<div class="wallEmpty"><p>还没有人留下公开寄语。<br>右边写下第一封吧。</p></div>`;
+  grid.innerHTML=d.items.map((m,idx)=>`<article class="note n${idx%3}" data-kind="${safe(m.kind)}"><div class="noteHead"><span class="noteTag">电 报</span><time>${safe(m.created.slice(0,10))}</time></div><p>${safe(m.message)}</p><div class="noteFoot"><span>${safe(m.kind)}</span><b>—— ${safe(m.author)}</b></div></article>`).join('')||`<div class="wallEmpty"><p>还没有人留下公开寄语。<br>右边写下第一封吧。</p></div>`;
   pager.innerHTML=`${offset?'<button id="prev">上一页</button>':''}${d.more?'<button id="more">下一页</button>':''}`;
   if($('prev'))$('prev').onclick=()=>renderWall(kind,Math.max(0,offset-24));
   if($('more'))$('more').onclick=()=>renderWall(kind,offset+24);
@@ -142,15 +152,15 @@ function openMap(){
    setTimeout(()=>{modal.close();n>=6?ending():film(n)},WALK_MS+520)}});
 }
 $('wallBtn').onclick=openWall;$('home').onclick=e=>{e.preventDefault();if(modal.open)modal.close();cover()};
-$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'声音开启':'声音关闭';$('soundBtn').setAttribute('aria-pressed',String(sound));if(video)video.muted=!sound};
+$('soundBtn').onclick=()=>{sound=!sound;let l=$('soundLabel');if(l)l.textContent=sound?'声音开启':'声音关闭';$('soundBtn').setAttribute('aria-pressed',String(sound));if(video)video.muted=!sound};
 function syncLedger(){let n=historyPath.filter(Boolean).length,c=$('ledgerCount'),b=$('ledgerBtn');if(c)c.textContent=n+'/6';if(b)b.classList.toggle('has',n>0)}
 function closeDrawer(){let d=$('drawer');if(!d||d.hidden)return;d.classList.remove('open');d.hidden=true}
 function openLedger(){
  let d=$('drawer'),panel=$('drawerPanel');if(!d||!panel)return;
  let n=historyPath.filter(Boolean).length;
- panel.innerHTML=`<div class="drawerHead"><h3>记录册</h3><small>${n} / 6 页</small><button id="closeDrawer" aria-label="关闭">×</button></div><div class="ledgerList">${SCENES.map((s,i)=>{let h=historyPath[i];
-  return h?`<article class="ledgerItem"><div class="ledgerHead"><span>0${i+1}</span><b>${safe(h.place)}</b><small>${safe(h.label)}</small></div><p>${safe(h.feedback)}</p><span class="miniStamp">${SEALS[i]}</span></article>`
-  :`<article class="ledgerItem pending"><div class="ledgerHead"><span>0${i+1}</span><b>${safe(s.place)}</b><small>${safe(s.date)} · 尚未抵达</small></div></article>`}).join('')}</div><div class="actions"><button class="primary" id="ledgerGo">${n>=6?'查看旅程档案':'继续旅程'}</button></div>`;
+ panel.innerHTML=`<div class="drawerHead"><div class="dhText"><h3>记录册 <b>${n} / 6</b></h3><p>走过的地方，留下的不只是足迹</p></div><button id="closeDrawer" aria-label="关闭">×</button></div><div class="ledgerList">${SCENES.map((s,i)=>{let h=historyPath[i];
+  return h?`<article class="ledgerItem"><span class="liNum">0${i+1}</span><div class="liMain"><b>${safe(h.place)}</b><p class="liLine">选择结果：${safe(h.label)}</p><p>${safe(h.feedback)}</p></div><span class="liStamp">${SEALS[i]}</span></article>`
+  :`<article class="ledgerItem pending"><span class="liNum">0${i+1}</span><div class="liMain"><b>${safe(s.place)}</b><p class="liLine">${safe(s.date)}</p><p>尚未抵达，继续往前走。</p></div></article>`}).join('')}</div><div class="actions"><button class="primary" id="ledgerGo"><span aria-hidden="true">📖</span> ${n>=6?'翻阅全册 · 查看旅程档案':'翻阅全册 · 继续旅程'}</button></div><img class="ledgerMascot" src="${POSES.salute}" alt=""><p class="ledgerFoot">山河为证，信仰不灭 · 走过万水千山，只为心中的那束光</p>`;
  d.hidden=false;requestAnimationFrame(()=>d.classList.add('open'));
  $('closeDrawer').onclick=closeDrawer;d.onclick=e=>{if(e.target===d)closeDrawer()};
  $('ledgerGo').onclick=()=>{closeDrawer();let m=historyPath.filter(Boolean).length;if(m>=6)ending();else if(screen==='cover')film(0);else film(m)};

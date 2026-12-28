@@ -48,6 +48,7 @@ const staticFiles = new Set([
   'index.html', 'style.css', 'app.js', 'api.js', 'data.js', 'branch.js', 'admin.html',
   'favicon.svg', 'media/opening.mp4', 'media/opening.webm', 'media/poster.jpg', 'media/mascot.png',
   'media/mascot_wave.png', 'media/mascot_read.png', 'media/mascot_letter.png', 'media/mascot_salute.png', 'media/mascot_run.png',
+  'media/march.png', 'media/telegraph.png',
 ]);
 
 const compressible = new Set(['.html', '.js', '.css', '.svg', '.txt']);
