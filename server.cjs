@@ -45,7 +45,7 @@ const types = {
 };
 
 const staticFiles = new Set([
-  'index.html', 'style.css', 'app.js', 'data.js', 'branch.js',
+  'index.html', 'style.css', 'app.js', 'api.js', 'data.js', 'branch.js', 'admin.html',
   'favicon.svg', 'media/opening.mp4', 'media/opening.webm', 'media/poster.jpg',
 ]);
 
@@ -222,9 +222,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p === '/admin') {
-      const html = adminPage();
-      res.writeHead(200, { ...securityHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-      return res.end(html);
+      return sendFile(req, res, 'admin.html');
     }
 
     if (p === '/' || p === '/index.html') {

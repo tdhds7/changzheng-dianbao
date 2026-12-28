@@ -38,12 +38,12 @@ function film(i){
  v.onpause=()=>{if(active()&&!finished){$('pause').textContent='继续';$('time').textContent='已暂停'}};
  v.onended=complete;
  v.onerror=()=>{if(!active())return;
-  if(srcIndex<SOURCES.length-1){srcIndex++;ready=false;v.src=SOURCES[srcIndex]+'?edition=6';v.load();$('time').textContent='正在切换播放格式…';return}
+  if(srcIndex<SOURCES.length-1){srcIndex++;ready=false;v.src=SOURCES[srcIndex]+'?edition=7';v.load();$('time').textContent='正在切换播放格式…';return}
   loadTip.hidden=true;$('time').textContent='视频加载失败，请刷新页面后重试。'};
  $('pause').onclick=()=>{if(finished){finished=false;$('after').hidden=true;v.currentTime=start;return}if(v.paused)play();else v.pause()};
  $('replay').onclick=()=>{finished=false;$('after').hidden=true;if(Math.abs(v.currentTime-start)<.02)play();else v.currentTime=start};
  $('full').onclick=()=>{if(v.webkitEnterFullscreen){v.webkitEnterFullscreen();return}let el=document.querySelector('.stage');if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen?.()};
- v.src=SOURCES[0]+'?edition=6';v.load();
+ v.src=SOURCES[0]+'?edition=7';v.load();
 }
 
 function reveal(i){let box=$('after');box.hidden=false;if(i<0){box.innerHTML='<button class="primary" id="next">进入 1934 年 · 于都</button>'; $('next').onclick=()=>film(0);return}
@@ -60,14 +60,14 @@ function ending(){stop();screen='ending';let people=historyPath[5]?.choice===0,e
  $('write').onclick=()=>messageForm($('formArea'));$('read').onclick=()=>openWall();$('finish').onclick=cover;
 }
 function messageForm(el){el.innerHTML=`<form id="messageForm"><label>寄语类型 <select id="kind"><option>感谢长征</option><option>缅怀先烈</option></select></label><label>署名（选填） <input id="author" maxlength="16" placeholder="匿名"></label><label>你的寄语（最多 100 字）<textarea id="message" maxlength="100" required></textarea></label><label><input id="consent" type="checkbox" required> 我同意审核通过后公开展示这段寄语</label><button class="primary" type="submit">提交审核</button><p id="status" role="status" class="muted"></p></form>`;
- $('messageForm').onsubmit=async e=>{e.preventDefault();let status=$('status');status.textContent='正在提交…';try{let r=await fetch('/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:$('kind').value,author:$('author').value,message:$('message').value,consent:$('consent').checked})});let d=await r.json();if(!r.ok)throw Error(d.error);el.innerHTML='<div class="fact">寄语已提交，审核通过后会出现在公共留言墙。</div>'}catch(err){status.textContent=err.message||'提交失败，请检查服务是否运行。'}};
+ $('messageForm').onsubmit=async e=>{e.preventDefault();let status=$('status');status.textContent='正在提交…';try{await LM.submitMessage({kind:$('kind').value,author:$('author').value,message:$('message').value,consent:$('consent').checked});el.innerHTML='<div class="fact">寄语已提交，审核通过后会出现在公共留言墙。</div>'}catch(err){status.textContent=err.message||'提交失败，请稍后再试。'}};
 }
 function showModal(title,html){wasPlaying=!!video&&!video.paused;if(wasPlaying)video.pause();$('modalTitle').textContent=title;$('modalBody').innerHTML=html;modal.showModal()}
 function openWall(){showModal('公共留言墙','<p class="muted">正在读取公开寄语…</p>');loadWall()}
-async function loadWall(kind='',offset=0){let body=$('modalBody');try{let r=await fetch('/api/messages?kind='+encodeURIComponent(kind)+'&offset='+offset);if(!r.ok)throw Error();let d=await r.json();
+async function loadWall(kind='',offset=0){let body=$('modalBody');try{let d=await LM.listMessages(kind,offset);
  body.innerHTML=`<label>筛选 <select id="filter"><option value="">全部寄语</option><option>感谢长征</option><option>缅怀先烈</option></select></label><div class="wallGrid">${d.items.map(m=>`<article class="note"><small>${safe(m.kind)} · ${safe(m.created.slice(0,10))}</small><p>${safe(m.message)}</p><small>—— ${safe(m.author)}</small></article>`).join('')||'<p>暂时还没有公开寄语。</p>'}</div><div class="actions">${offset?'<button id="prev">上一页</button>':''}${d.more?'<button id="more">下一页</button>':''}<button id="writeWall">写寄语</button></div><div id="wallForm"></div>`;
  $('filter').value=kind;$('filter').onchange=e=>loadWall(e.target.value);if($('prev'))$('prev').onclick=()=>loadWall(kind,Math.max(0,offset-24));if($('more'))$('more').onclick=()=>loadWall(kind,offset+24);$('writeWall').onclick=()=>messageForm($('wallForm'));
- }catch{body.innerHTML='<p>暂时无法读取留言墙。请通过体验服务打开网页，并确认服务正在运行。</p>'}}
+ }catch{body.innerHTML='<p>暂时无法读取留言墙，请稍后再试。</p>'}}
 $('closeModal').onclick=()=>modal.close();modal.onclose=()=>{if(wasPlaying&&video)video.play().catch(()=>{});wasPlaying=false};
 $('mapBtn').onclick=()=>showModal('长征旅程地图','<div class="mapbox">'+ROUTE_MAP+'<p>代表性地点及路线示意，陕北为旅程历史回望。</p></div>');
 $('wallBtn').onclick=openWall;$('home').onclick=e=>{e.preventDefault();if(modal.open)modal.close();cover()};

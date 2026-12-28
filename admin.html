@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>留言审核 · 长征电报</title>
+<style>
+body{margin:0;background:#f4ecdf;color:#31271e;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+main{max-width:820px;margin:auto;padding:20px 16px 60px}
+h1{font-size:22px;font-family:KaiTi,serif}
+.card{background:#fff9ee;border:1px solid #d5c3a7;border-radius:10px;padding:14px;margin:10px 0}
+.card p{margin:6px 0;line-height:1.7}
+.meta{color:#6e6152;font-size:13px}
+button{font:inherit;padding:9px 16px;border-radius:8px;border:1px solid #bda27a;background:#f9f1e2;cursor:pointer;margin-right:8px;margin-top:8px}
+.ok{background:#80352a;color:#fff5e3;border-color:#80352a}
+.no{background:#e8dcc8}
+input{font:inherit;padding:9px;border:1px solid #d5c3a7;border-radius:8px;width:100%;max-width:320px;background:#fff}
+.tip{color:#6e6152;font-size:14px;line-height:1.8}
+a{color:#80352a}
+</style>
+</head>
+<body>
+<main>
+<h1>留言审核台</h1>
+<div id="gate">
+  <p class="tip">请输入审核口令。口令只在审核时用，不会显示给访客。</p>
+  <input id="token" type="password" placeholder="审核口令">
+  <button class="ok" id="go">进入</button>
+  <p class="tip"><a href="/">← 回到网站</a></p>
+</div>
+<div id="list" hidden></div>
+</main>
+<script src="api.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+let token = q.get('token') || sessionStorage.getItem('lmToken') || '';
+document.getElementById('token').value = token;
+document.getElementById('go').onclick = () => {
+  token = document.getElementById('token').value.trim();
+  sessionStorage.setItem('lmToken', token);
+  load();
+};
+if (token) load();
+
+async function load() {
+  const gate = document.getElementById('gate');
+  const box = document.getElementById('list');
+  gate.hidden = true; box.hidden = false;
+  box.innerHTML = '<p class="tip">正在读取…</p>';
+  try {
+    const d = await LM.adminList(token);
+    const pending = d.pending || [];
+    let html = '<p class="tip">待审核 ' + pending.length + ' 条 / 已通过 ' + (d.approved || 0) + ' 条</p>';
+    if (!pending.length) html += '<p class="tip">暂时没有待审核的寄语。</p>';
+    html += pending.map(m =>
+      '<div class="card"><p class="meta">#' + m.id + ' · ' + esc(m.kind) + ' · ' + esc(String(m.created).slice(0, 16).replace('T', ' ')) + '</p>' +
+      '<p>' + esc(m.message) + '</p><p class="meta">—— ' + esc(m.author) + '</p>' +
+      '<button class="ok" data-ok="' + m.id + '">通过</button><button class="no" data-no="' + m.id + '">拒绝</button></div>'
+    ).join('');
+    html += '<p class="tip"><a href="/">← 回到网站</a></p>';
+    box.innerHTML = html;
+    box.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => act(b.dataset.ok, 'approve'));
+    box.querySelectorAll('[data-no]').forEach(b => b.onclick = () => act(b.dataset.no, 'reject'));
+  } catch (e) {
+    box.innerHTML = '<p class="tip">' + esc(e.message || '口令不正确') + '</p>';
+    gate.hidden = false;
+  }
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function act(id, action) {
+  try {
+    await LM.adminAction(token, id, action);
+    load();
+  } catch (e) {
+    alert(e.message || '操作失败');
+  }
+}
+</script>
+</body>
+</html>
