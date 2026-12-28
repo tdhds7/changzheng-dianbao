@@ -651,3 +651,28 @@ body.imgcover .stFill img{width:min(1080px,90%);height:auto;opacity:.9;filter:se
 .mapwalk .mapHot{position:absolute;inset:0;width:100%;height:100%}
 .mapSheet .mapTitle,.mapSheet .mapSeal{display:none}
 
+
+/* ===== 序章：概念页外框 + 中间嵌视频（?fshell=1 预览） ===== */
+.station.isShell{max-width:none;margin:0;padding:0}
+.fsStage{position:relative;width:100%;max-width:1680px;margin:0 auto;aspect-ratio:2044/1148;overflow:hidden;background:#e6d5b6 url(media/film_shell.jpg) center/100% 100% no-repeat}
+.fsStage video.fsVideo{position:absolute;left:14.97%;top:17.94%;width:61.45%;height:71.25%;object-fit:cover;background:#120c07;border-radius:2px;box-shadow:0 12px 28px #3a241240,0 0 0 1px #0000002e}
+.fsStage .capBar{display:none}
+.fsStage .filmBar{position:absolute;left:15.6%;width:59.9%;bottom:auto;top:19.6%;padding:3px 8px;flex-wrap:nowrap;gap:10px;background:#1a100a99;border-radius:4px;backdrop-filter:blur(2px)}
+.fsStage .filmBar button,.fsStage .filmBar #time,.fsStage .filmBar .rateBox{color:#f6e5c7;text-shadow:0 1px 3px #000000cc}
+.fsStage .filmBar select{background:#00000066;border-color:#ffffff38}
+.fsStage .filmBar .progress{background:#00000073;min-width:60px}
+.fsStage .fsHot{position:absolute;border:0;background:transparent;border-radius:40px;cursor:pointer;padding:0}
+.fsStage .fsHot:hover{background:#ffffff30}
+.fsStage .fsHot.hMap{left:63.3%;top:4.4%;width:9.2%;height:6.2%}
+.fsStage .fsHot.hWall{left:73.5%;top:4.4%;width:9.8%;height:6.2%}
+.fsStage .fsHot.hSound{left:84.5%;top:4.4%;width:10.2%;height:6.2%}
+.fsStage .fsHot.hLedger{left:75.4%;top:43.2%;width:22.4%;height:13.6%;border-radius:6px}
+body.fsMode header{display:none}
+body.fsMode main{padding-top:0}
+.fsStage .bigPlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.fsStage .loadTip{left:50%;top:50%;transform:translate(-50%,-50%)}
+@media(max-width:900px){.fsStage{aspect-ratio:auto;background-size:cover}
+ .fsStage video.fsVideo{position:static;width:100%;height:auto;display:block}
+ .fsStage .capBar,.fsStage .filmBar{position:static;width:auto;padding:6px 10px}
+ .fsStage .filmBar{flex-wrap:wrap}
+ .fsStage .fsHot{display:none}}
