@@ -47,6 +47,7 @@ const types = {
 const staticFiles = new Set([
   'index.html', 'style.css', 'app.js', 'api.js', 'data.js', 'branch.js', 'admin.html',
   'favicon.svg', 'media/opening.mp4', 'media/opening.webm', 'media/poster.jpg', 'media/mascot.png',
+  'media/mascot_wave.png', 'media/mascot_read.png', 'media/mascot_letter.png', 'media/mascot_salute.png', 'media/mascot_run.png',
 ]);
 
 const compressible = new Set(['.html', '.js', '.css', '.svg', '.txt']);
@@ -182,7 +183,10 @@ const server = http.createServer(async (req, res) => {
       const rows = kind
         ? db.prepare("SELECT id,kind,author,message,created FROM messages WHERE status='approved' AND kind=? ORDER BY id DESC LIMIT 25 OFFSET ?").all(kind, offset)
         : db.prepare("SELECT id,kind,author,message,created FROM messages WHERE status='approved' ORDER BY id DESC LIMIT 25 OFFSET ?").all(offset);
-      return json(res, 200, { items: rows.slice(0, 24), more: rows.length > 24 });
+      const total = kind
+        ? db.prepare("SELECT COUNT(*) AS n FROM messages WHERE status='approved' AND kind=?").get(kind).n
+        : db.prepare("SELECT COUNT(*) AS n FROM messages WHERE status='approved'").get().n;
+      return json(res, 200, { items: rows.slice(0, 24), more: rows.length > 24, total });
     }
 
     if (p === '/api/messages' && req.method === 'POST') {
