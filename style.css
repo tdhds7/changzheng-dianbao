@@ -27,7 +27,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 header,main,footer{position:relative;z-index:1}
 #ledgerBtn b{font-weight:normal;font-size:12px;color:#c9a878;margin-left:3px}
 #ledgerBtn.has b{color:#ffe6bf}
-.hero{grid-template-columns:1.05fr auto 1.1fr;position:relative;align-items:center}
+.hero{grid-template-columns:1fr auto 1.12fr;position:relative;align-items:center}
 .titleRow{display:flex;align-items:flex-start;gap:12px}
 .seal{writing-mode:vertical-rl;background:#8f2f22;color:#fbe9cf;border:2px solid #8f2f22;outline:2px solid #fbe9cf;padding:9px 5px;font:700 15px/1.15 KaiTi,STKaiti,serif;letter-spacing:5px;border-radius:3px;transform:rotate(-5deg);margin-top:12px;box-shadow:0 4px 10px #0002}
 .timeline{list-style:none;margin:0;padding:4px 6px;display:flex;flex-direction:column;justify-content:space-between;min-height:300px;position:relative}
@@ -38,7 +38,8 @@ header,main,footer{position:relative;z-index:1}
 .timeline .tlDate{font-family:KaiTi,STKaiti,serif;color:#8a4a38;min-width:58px}
 .timeline .tlName{color:var(--ink);font-weight:bold;white-space:nowrap}
 .heroRight{display:flex;flex-direction:column;gap:4px}
-.archRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.archCol{display:grid;gap:8px;margin-top:8px}
+.archCol .archCard{padding:9px 12px;line-height:1.35}
 .archCard{text-align:left;padding:10px 11px;background:#f7edda;border:1px solid #cdb28a;border-radius:6px;position:relative;line-height:1.4}
 .archCard b{display:block;font-family:KaiTi,STKaiti,serif;font-size:16px;color:#7e3a2b}
 .archCard small{color:var(--muted);font-size:11px}
@@ -105,9 +106,21 @@ header,main,footer{position:relative;z-index:1}
 .teleForm::before,.teleForm::after{content:"";position:absolute;left:0;right:0;height:9px;background:radial-gradient(circle at 8px 4px,var(--paper) 3.4px,transparent 3.6px) 0 0/16px 9px repeat-x}
 .teleForm::before{top:-5px}.teleForm::after{bottom:-5px}
 .formHead{font-family:KaiTi,STKaiti,serif;letter-spacing:6px;color:#8f2f22;margin:0 0 4px;border-bottom:1px dashed #c9b393;padding-bottom:9px}
+.wallPage{max-width:1180px}
+.wallTitle{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;border-bottom:2px solid #c3a67d;padding-bottom:10px;margin:6px 0 16px}
+.wallTitle h1{margin:0;font-size:clamp(30px,4vw,52px);letter-spacing:.08em}
+.wallTitle .wallCount{margin:0}
+.wallLayout{display:grid;grid-template-columns:1.55fr .9fr;gap:24px;align-items:start}
+.wallFilter{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wallSide{position:sticky;top:12px}
+.wallMascot{display:block;width:clamp(96px,10vw,132px);margin:10px auto 0;filter:drop-shadow(0 6px 10px #00000022)}
+.factHead{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.siteSeal{writing-mode:vertical-rl;background:#a02b1e;color:#fdf3e2;border-radius:3px;padding:6px 4px;font:700 14px/1.1 KaiTi,STKaiti,serif;letter-spacing:3px;transform:rotate(-3deg);box-shadow:0 3px 8px #0002;margin-top:6px}
+.slogan{text-align:center;font-family:KaiTi,STKaiti,serif;letter-spacing:.35em;color:#8f2f22;font-size:14px;margin:16px 0 4px;padding-top:12px;border-top:1px dashed #d3bb95}
+@media(max-width:900px){.wallLayout{grid-template-columns:1fr}.wallSide{position:static}}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.timeline{flex-direction:row;min-height:0;gap:10px;overflow-x:auto;padding:10px 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:16px 0}
 .timeline::before{display:none}.timeline li{flex:none;flex-direction:column;gap:3px;align-items:center;font-size:11px}.timeline .tlDate{min-width:0}}
-@media(max-width:760px){.archRow{grid-template-columns:1fr}.stamp{width:58px;height:58px;font-size:15px}.heroMascotRow{justify-content:center}.heroMascotRow .bubble{margin-bottom:18px}}
+@media(max-width:760px){.archCol{grid-template-columns:1fr}.stamp{width:58px;height:58px;font-size:15px}.heroMascotRow{justify-content:center}.heroMascotRow .bubble{margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){.stamp{transition:none}.loadTip img{animation:none}.heroMascotRow img:hover{transform:none}}
 .howto{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0 0}
 .howto div{position:relative;background:#f8eeda;border:1px solid #d6bf99;border-left:4px solid #8f2f22;border-radius:8px;padding:14px 16px}

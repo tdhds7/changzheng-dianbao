@@ -42,7 +42,7 @@ function stopDots(host,unlocked,noFoot){host.querySelectorAll('g[data-stop]').fo
 function placeWalker(host,idx,animate){let w=host.querySelector('.walker');if(!w)return;if(!animate)w.style.transition='none';w.style.left=(MAP_PTS[idx][0]/MAP_VB[0]*100)+'%';w.style.top=(MAP_PTS[idx][1]/MAP_VB[1]*100)+'%';if(!animate){void w.offsetWidth;w.style.transition=''}else{w.classList.add('walking');setTimeout(()=>w.classList.remove('walking'),WALK_MS+80)}}
 function stop(){if(video){video.pause();video=null}}
 function cover(){stop();screen='cover';step=-1;historyPath=[];
- main.innerHTML=`<section class="hero"><div class="heroText"><p class="eyebrow">历史互动纪事 · 90 周年特别篇</p><div class="titleRow"><h1>长征电报</h1><span class="seal" aria-hidden="true">长征电报</span></div><h2>一封未送达的信</h2><p class="lead">从 2026 年回望长征胜利 90 周年。沿着历史路线，听见风雪与岁月，在一次次选择中整理属于你的长征记录。</p><div class="actions"><button class="primary" id="begin">播放开场动画</button><button id="coverWall">浏览公共留言</button></div><p class="muted">约数分钟 · 建议开启声音 · 6 站互动</p></div>${timelineHtml()}<div class="heroRight"><div class="mapbox">${mapNode()}<p>代表性地点及路线示意 · 于都至陕北</p></div><div class="archRow">${ARCH_CARDS.map((c,i)=>`<button class="archCard" data-arch="${i}"><b>${c[0]}</b><small>${c[1]}</small></button>`).join('')}</div><div class="heroMascotRow"><span class="bubble">跟我走，第一站于都</span><img src="${POSES.wave}" alt="Q 版小红军通信员，捧着电报向你挥手"></div></div></section><section class="howto"><div><b>01</b><h3>看一段</h3><p>每一站是一段按配音对齐的短片，可调倍速，也可以直接跳过。</p></div><div><b>02</b><h3>做一次选择</h3><p>读完史实资料再选，我会把这一页盖进记录册，随时可以翻看。</p></div><div><b>03</b><h3>留下一句</h3><p>写给长征，或写给先烈。审核通过后汇入公共留言墙。</p></div></section>`;
+ main.innerHTML=`<section class="hero"><div class="heroText"><p class="eyebrow">历史互动纪事 · 90 周年特别篇</p><div class="titleRow"><h1>长征电报</h1><span class="seal" aria-hidden="true">长征电报</span></div><h2>一封未送达的信</h2><p class="lead">从 2026 年回望长征胜利 90 周年。沿着历史路线，听见风雪与岁月，在一次次选择中整理属于你的长征记录。</p><div class="actions"><button class="primary" id="begin">播放开场动画</button><button id="coverWall">浏览公共留言</button></div><p class="muted">约数分钟 · 建议开启声音 · 6 站互动</p></div>${timelineHtml()}<div class="heroRight"><div class="mapbox">${mapNode()}<p>代表性地点及路线示意 · 于都至陕北</p></div><div class="archCol">${ARCH_CARDS.map((c,i)=>`<button class="archCard" data-arch="${i}"><b>${c[0]}</b><small>${c[1]}</small></button>`).join('')}</div><div class="heroMascotRow"><span class="bubble">跟我走，第一站于都</span><img src="${POSES.wave}" alt="Q 版小红军通信员，捧着电报向你挥手"></div></div></section><section class="howto"><div><b>01</b><h3>看一段</h3><p>每一站是一段按配音对齐的短片，可调倍速，也可以直接跳过。</p></div><div><b>02</b><h3>做一次选择</h3><p>读完史实资料再选，我会把这一页盖进记录册，随时可以翻看。</p></div><div><b>03</b><h3>留下一句</h3><p>写给长征，或写给先烈。审核通过后汇入公共留言墙。</p></div></section>`;
  $('begin').onclick=()=>film(-1);$('coverWall').onclick=()=>openWall();
  main.querySelectorAll('[data-arch]').forEach(b=>b.onclick=()=>{let a=ARCH_TEXT[+b.dataset.arch];showModal(a[0],'<p>'+a[1]+'</p>')});
  let hero=main.querySelector('.mapwalk');if(hero){stopDots(hero,6,true);placeWalker(hero,0,false)}
@@ -87,7 +87,7 @@ function reveal(i){let box=$('after');box.hidden=false;if(i<0){box.innerHTML='<b
  box.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>choose(i,+b.dataset.choice));
 }
 function choose(i,j){let s=SCENES[i],label=choices(i)[j],beat=BRANCH_BEATS[i][i===0?0:historyPath[i-1].choice][j];historyPath[i]={choice:j,label,place:s.place,feedback:beat};screen='fact';
- main.innerHTML=`<section class="screen"><p class="eyebrow">第 ${i+1} 站 · 记录已收录</p><div class="panel withStamp"><div class="stamp" id="stamp">已收录</div><h2>${safe(label)}</h2><p>${safe(beat)}</p><div class="fact"><p class="eyebrow">历史卡片 · ${safe(s.date)}</p><h3>${safe(s.place)} · 真实历史</h3><p>${safe(s.fact)}</p><a href="${safe(s.url)}" target="_blank" rel="noopener">查看资料来源 ↗</a></div><p class="muted">你的选择决定记录重点与后续可选线索。故事中的记录员与信件为虚构，历史事件依据资料呈现。</p><button class="primary" id="next">${i===5?'查看旅程档案':'前往 '+SCENES[i+1].place}</button><span class="panelMascot"><img src="${POSES.read}" alt="Q 版小红军趴在档案堆上看记录"></span></div></section>`;
+ main.innerHTML=`<section class="screen"><p class="eyebrow">第 ${i+1} 站 · 记录已收录</p><div class="panel withStamp"><div class="stamp" id="stamp">已收录</div><div class="factHead"><h2>${safe(label)}</h2><span class="siteSeal" aria-hidden="true">${safe(s.place.slice(0,2))}</span></div><p>${safe(beat)}</p><div class="fact"><p class="eyebrow">历史卡片 · ${safe(s.date)}</p><h3>${safe(s.place)} · 真实历史</h3><p>${safe(s.fact)}</p><a href="${safe(s.url)}" target="_blank" rel="noopener">查看资料来源 ↗</a></div><p class="muted">你的选择决定记录重点与后续可选线索。故事中的记录员与信件为虚构，历史事件依据资料呈现。</p><p class="slogan">不忘初心 · 走好新时代的长征路</p><button class="primary" id="next">${i===5?'查看旅程档案':'前往 '+SCENES[i+1].place}</button><span class="panelMascot"><img src="${POSES.read}" alt="Q 版小红军趴在档案堆上看记录"></span></div></section>`;
  $('next').onclick=i===5?ending:()=>walkStop(i);
  let st=$('stamp');if(st){setTimeout(()=>st.classList.add('in'),30);setTimeout(()=>{beep(300,.15,.06)},420)}
  syncLedger();
@@ -111,11 +111,25 @@ function messageForm(el){el.innerHTML=`<form id="messageForm" class="teleForm"><
  $('messageForm').onsubmit=async e=>{e.preventDefault();let status=$('status');status.textContent='正在提交…';try{await LM.submitMessage({kind:$('kind').value,author:$('author').value,message:$('message').value,consent:$('consent').checked});el.innerHTML='<div class="fact">寄语已提交，审核通过后会出现在公共留言墙。</div>'}catch(err){status.textContent=err.message||'提交失败，请稍后再试。'}};
 }
 function showModal(title,html){wasPlaying=!!video&&!video.paused;if(wasPlaying)video.pause();$('modalTitle').textContent=title;$('modalBody').innerHTML=html;modal.showModal()}
-function openWall(){showModal('公共留言墙','<p class="muted">正在读取公开寄语…</p>');loadWall()}
-async function loadWall(kind='',offset=0){let body=$('modalBody');body.innerHTML='<p class="muted">正在读取公开寄语…</p>';try{let d=await LM.listMessages(kind,offset);let total=typeof d.total==='number'?d.total:null;
- body.innerHTML=`<p class="wallCount">${total===null?(d.more?'已收录 24+ 条寄语':'已收录 '+d.items.length+' 条寄语'):'已收录 <b>'+total+'</b> 条寄语'}</p><label>筛选 <select id="filter"><option value="">全部寄语</option><option>感谢长征</option><option>缅怀先烈</option></select></label><div class="wallGrid">${d.items.map(m=>`<article class="note" data-kind="${safe(m.kind)}"><div class="noteHead"><span class="noteTag">电 报</span><time>${safe(m.created.slice(0,10))}</time></div><p>${safe(m.message)}</p><div class="noteFoot"><span>${safe(m.kind)}</span><b>—— ${safe(m.author)}</b></div></article>`).join('')||`<div class="wallEmpty"><img src="${POSES.letter}" alt="Q 版小红军捧着信封"><p>还没有人留下公开寄语。<br>你可以做第一个把信寄到这里的人。</p><button class="primary" id="emptyWrite">写第一封</button></div>`}</div><div class="actions">${offset?'<button id="prev">上一页</button>':''}${d.more?'<button id="more">下一页</button>':''}<button id="writeWall">写寄语</button></div><div id="wallForm"></div>`;
- $('filter').value=kind;$('filter').onchange=e=>loadWall(e.target.value);if($('prev'))$('prev').onclick=()=>loadWall(kind,Math.max(0,offset-24));if($('more'))$('more').onclick=()=>loadWall(kind,offset+24);$('writeWall').onclick=()=>messageForm($('wallForm'));if($('emptyWrite'))$('emptyWrite').onclick=()=>messageForm($('wallForm'));
- }catch{body.innerHTML='<p>暂时无法读取留言墙，请稍后再试。</p>'}}
+function wallPage(kind='',offset=0){
+ stop();screen='wall';
+ main.innerHTML=`<section class="screen wallPage"><p class="eyebrow">公共留言墙 · 写给长征的话</p><div class="wallTitle"><h1>公共留言墙</h1><p class="wallCount" id="wallCount">正在读取…</p></div><div class="wallLayout"><div class="wallMain"><div class="wallFilter"><label>筛选 <select id="filter"><option value="">全部寄语</option><option>感谢长征</option><option>缅怀先烈</option></select></label><button id="backHome">返回首页</button></div><div class="wallGrid" id="wallGrid"></div><div class="actions" id="wallPager"></div></div><aside class="wallSide"><div id="wallForm"></div><img class="wallMascot" src="${POSES.letter}" alt="Q 版小红军捧着信封"></aside></div></section>`;
+ $('filter').value=kind;$('filter').onchange=e=>wallPage(e.target.value,0);$('backHome').onclick=cover;
+ messageForm($('wallForm'));renderWall(kind,offset);
+}
+async function renderWall(kind,offset){
+ let grid=$('wallGrid'),pager=$('wallPager'),count=$('wallCount');if(!grid)return;
+ grid.innerHTML='<p class="muted">正在读取公开寄语…</p>';
+ try{let d=await LM.listMessages(kind,offset);if(!grid.isConnected)return;
+  let total=typeof d.total==='number'?d.total:null;
+  count.innerHTML=total===null?(d.more?'已收录 24+ 条寄语':'已收录 <b>'+d.items.length+'</b> 条寄语'):'已收录 <b>'+total+'</b> 条寄语';
+  grid.innerHTML=d.items.map(m=>`<article class="note" data-kind="${safe(m.kind)}"><div class="noteHead"><span class="noteTag">电 报</span><time>${safe(m.created.slice(0,10))}</time></div><p>${safe(m.message)}</p><div class="noteFoot"><span>${safe(m.kind)}</span><b>—— ${safe(m.author)}</b></div></article>`).join('')||`<div class="wallEmpty"><p>还没有人留下公开寄语。<br>右边写下第一封吧。</p></div>`;
+  pager.innerHTML=`${offset?'<button id="prev">上一页</button>':''}${d.more?'<button id="more">下一页</button>':''}`;
+  if($('prev'))$('prev').onclick=()=>renderWall(kind,Math.max(0,offset-24));
+  if($('more'))$('more').onclick=()=>renderWall(kind,offset+24);
+ }catch{grid.innerHTML='<p>暂时无法读取留言墙，请稍后再试。</p>'}
+}
+function openWall(){wallPage()}
 $('closeModal').onclick=()=>modal.close();modal.onclose=()=>{if(wasPlaying&&video)video.play().catch(()=>{});wasPlaying=false};
 $('mapBtn').onclick=()=>openMap();
 function openMap(){
