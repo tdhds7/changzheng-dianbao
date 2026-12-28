@@ -49,7 +49,13 @@ function markFootprints(host,unlocked){
  });
 }
 function stopDots(host,unlocked,noFoot){host.querySelectorAll('g[data-stop]').forEach(g=>{let n=+g.dataset.stop;g.classList.toggle('locked',n>unlocked);g.classList.toggle('hit',n<=unlocked)});noFoot||markFootprints(host,unlocked)}
-function placeWalker(host,idx,animate){let w=host.querySelector('.walker');if(!w)return;if(!animate)w.style.transition='none';w.style.left=(MAP_PTS[idx][0]/MAP_VB[0]*100)+'%';w.style.top=(MAP_PTS[idx][1]/MAP_VB[1]*100)+'%';if(!animate){void w.offsetWidth;w.style.transition=''}else{w.classList.add('walking');setTimeout(()=>w.classList.remove('walking'),WALK_MS+80)}}
+function placeWalker(host,idx,animate){let w=host.querySelector('.walker');if(!w)return;
+ let lx,ly;
+ const g=host.querySelector(`g[data-stop="${idx}"]`);
+ if(g){const hb=host.getBoundingClientRect(),gb=g.getBoundingClientRect();if(hb.width>0&&hb.height>0&&gb.width>0){lx=(gb.left+gb.width/2-hb.left)/hb.width*100;ly=(gb.top+gb.height*0.62-hb.top)/hb.height*100}}
+ if(lx===undefined){lx=MAP_PTS[idx][0]/MAP_VB[0]*100;ly=MAP_PTS[idx][1]/MAP_VB[1]*100}
+ if(!animate)w.style.transition='none';w.style.left=lx+'%';w.style.top=ly+'%';
+ if(!animate){void w.offsetWidth;w.style.transition=''}else{w.classList.add('walking');setTimeout(()=>w.classList.remove('walking'),WALK_MS+80)}}
 function stop(){if(video){video.pause();video=null}}
 function cover(){stop();screen='cover';step=-1;historyPath=[];
  const useImg=!location.search.includes('code=1')&&window.innerWidth>=720;
@@ -111,7 +117,7 @@ function film(i){
  }else{
   head=`<div class="chHead"><p class="chMeta">${opening?'序章 · 时间回溯':`第 ${i+1} 站 · ${s.date}`}</p><h2 class="chTitle">${opening?'从 2026 回到 1934':s.place+' · '+s.title}</h2>${opening?'':`<span class="chSeal" aria-hidden="true">${SEALS[i]}</span>`}</div>`;
   railH=opening?'':rail();
-  stageH=`<div class="stage filmFrame"><span class="filmTag">${CPID(i,opening)}</span><video id="film" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video><div class="capBar"><span class="capTag">电报</span><p id="teleText"></p></div><button class="bigPlay" id="bigPlay" hidden>▶ 点击播放</button><div class="loadTip" id="loadTip"><img src="${POSES.run}" alt=""><span id="loadTipText">视频加载中…</span></div><div class="filmBar"><button id="pause">暂停</button><button id="replay">重播</button><button id="full">全屏</button><button id="skip">跳过</button><label class="rateBox">倍速 <select id="rate"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><div class="progress"><i id="bar"></i></div><span id="time">加载中</span></div></div>`;
+  stageH=`<div class="stage filmFrame">${opening?`<span class="filmTag">${CPID(i,opening)}</span>`:""}<video id="film" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video><div class="capBar"><span class="capTag">电报</span><p id="teleText"></p></div><button class="bigPlay" id="bigPlay" hidden>▶ 点击播放</button><div class="loadTip" id="loadTip"><img src="${POSES.run}" alt=""><span id="loadTipText">视频加载中…</span></div><div class="filmBar"><button id="pause">暂停</button><button id="replay">重播</button><button id="full">全屏</button><button id="skip">跳过</button><label class="rateBox">倍速 <select id="rate"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><div class="progress"><i id="bar"></i></div><span id="time">加载中</span></div></div>`;
  }
  main.innerHTML=`<section class="screen station${useImg?' isImg':''}">${head}${railH}${stageH}<div id="after" class="choices" hidden></div>${useImg?'':'<p class="muted">本段视频播放结束后出现选择。</p>'}</section>`;
  main.querySelectorAll('.stNav [data-hot], .stExtra [data-hot]').forEach(b=>b.onclick=()=>{let k=b.dataset.hot;
@@ -168,7 +174,7 @@ function walkStop(from){
  main.innerHTML=`<section class="screen walkScreen"><div class="chHead"><p class="chMeta">第 ${to+1} 站即将抵达</p><h2 class="chTitle">${SCENES[to].place} · ${SCENES[to].date}</h2></div><div class="mapSheet walkSheet"><span class="mapTitle">长征路线图</span><span class="mapSeal" aria-hidden="true">长征</span>${mapNode()}<p class="walkNote" id="walkNote">小通信员背好挎包，从${SCENES[from].place}出发</p></div><div class="actions"><button class="primary" id="arrive">直接前往 ${SCENES[to].place}</button></div></section>`;
  let host=main.querySelector('.mapwalk');stopDots(host,from);
  placeWalker(host,from,false);
- requestAnimationFrame(()=>requestAnimationFrame(()=>placeWalker(host,to,true)));
+ setTimeout(()=>placeWalker(host,to,true),60);
  let note=$('walkNote'),t1=setTimeout(()=>{if(note)note.textContent='沿着电报上的线索，路过一个个还没点亮的站'},Math.round(WALK_MS*.45)),t2=setTimeout(()=>{if(note)note.textContent='已抵达 '+SCENES[to].place+'，把这一段记进电报里'},WALK_MS+120);
  let t=setTimeout(()=>film(to),2600);
  $('arrive').onclick=()=>{clearTimeout(t);clearTimeout(t1);clearTimeout(t2);film(to)};
@@ -203,12 +209,26 @@ async function renderWall(kind,offset){
 function openWall(){wallPage()}
 $('closeModal').onclick=()=>modal.close();modal.onclose=()=>{if(wasPlaying&&video)video.play().catch(()=>{});wasPlaying=false};
 $('mapBtn').onclick=()=>openMap();
+function autoWalk(host,from,to,note,onDone){
+ let idx=from,alive=true;host.dataset.auto='1';
+ const tick=()=>{if(!alive)return;idx++;
+  if(idx>to){host.dataset.auto='';if(onDone)onDone();return}
+  placeWalker(host,idx,true);
+  if(note)note.textContent='小通信员正向 '+STATION_NAMES[idx]+' 走去…';
+  setTimeout(()=>{if(alive&&note)note.textContent='已抵达 '+STATION_NAMES[idx]},Math.round(WALK_MS*.82));
+  setTimeout(tick,WALK_MS+110)};
+ if(from>=to){host.dataset.auto='';if(onDone)onDone();return}
+ setTimeout(tick,280);
+ return ()=>{alive=false;host.dataset.auto=''};
+}
 function openMap(){
  let unlocked=screen==='ending'?6:Math.max(0,reached);
  showModal('长征旅程地图',`${mapNode()}<p class="walkNote" id="mapNote">${unlocked>=6?'全部站点都已解锁：点任意一站，小通信员会走过去并带你回看。':'已解锁到第 '+(Math.min(unlocked,5)+1)+' 站，亮着的站可以点，灰的还没走到。'}</p>`);
- let host=$('modalBody').querySelector('.mapwalk');stopDots(host,unlocked);placeWalker(host,screen==='ending'?6:Math.max(0,step),false);
- let busy=false,note=$('mapNote');
- host.querySelectorAll('g[data-stop]').forEach(g=>{let n=+g.dataset.stop;g.onclick=()=>{if(busy||n>unlocked)return;busy=true;if(note)note.textContent='小通信员正向 '+STATION_NAMES[n]+' 走去';placeWalker(host,n,true);wasPlaying=false;
+ let host=$('modalBody').querySelector('.mapwalk');stopDots(host,unlocked);
+ placeWalker(host,0,false);
+ let busy=false,note=$('mapNote'),stopAuto=null;
+ if(unlocked>0){stopAuto=autoWalk(host,0,unlocked,note,()=>{if(note)note.textContent='小通信员已一路走到第 '+(unlocked+1)+' 站 · '+STATION_NAMES[unlocked]})}
+ host.querySelectorAll('g[data-stop]').forEach(g=>{let n=+g.dataset.stop;g.onclick=()=>{if(busy||n>unlocked)return;busy=true;if(stopAuto)stopAuto();if(note)note.textContent='小通信员正向 '+STATION_NAMES[n]+' 走去';placeWalker(host,n,true);wasPlaying=false;
    setTimeout(()=>{if(note)note.textContent='到了 '+STATION_NAMES[n]+'，翻开这一页'},WALK_MS-160);
    setTimeout(()=>{modal.close();n>=6?ending():film(n)},WALK_MS+520)}});
 }
