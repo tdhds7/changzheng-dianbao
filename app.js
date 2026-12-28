@@ -11,13 +11,18 @@ const variants=[
 ];
 function choices(i){return i===0?SCENES[0].options:variants[i][historyPath[i-1]?.choice||0]}
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const MAP_PTS=[[505.9,310.1],[436.2,307.3],[411.6,292],[364.4,260.6],[363,256],[367.6,232.3],[425.5,198.1]],MAP_VB=[760,480],WALK_MS=1050;
+let reached=-1;
+function mapNode(){return `<div class="mapwalk">${ROUTE_MAP}<div class="walker" style="left:${MAP_PTS[0][0]/MAP_VB[0]*100}%;top:${MAP_PTS[0][1]/MAP_VB[1]*100}%"><img src="media/mascot.png" alt="小红军通信员"></div></div>`}
+function stopDots(host,unlocked){host.querySelectorAll('g[data-stop]').forEach(g=>{let n=+g.dataset.stop;g.classList.toggle('locked',n>unlocked);g.classList.toggle('hit',n<=unlocked)})}
+function placeWalker(host,idx,animate){let w=host.querySelector('.walker');if(!w)return;if(!animate)w.style.transition='none';w.style.left=(MAP_PTS[idx][0]/MAP_VB[0]*100)+'%';w.style.top=(MAP_PTS[idx][1]/MAP_VB[1]*100)+'%';if(!animate){void w.offsetWidth;w.style.transition=''}else{w.classList.add('walking');setTimeout(()=>w.classList.remove('walking'),WALK_MS+80)}}
 function stop(){if(video){video.pause();video=null}}
-function cover(){stop();screen='cover';step=-1;historyPath=[];main.innerHTML=`<section class="hero"><div class="heroText"><p class="eyebrow">历史互动纪事 · 90 周年特别篇</p><h1>长征电报</h1><h2>一封未送达的信</h2><p class="lead">从 2026 年回望长征胜利 90 周年。沿着历史路线，听见风雪与岁月，在一次次选择中整理属于你的长征记录。</p><div class="actions"><button class="primary" id="begin">播放开场动画</button><button id="coverWall">浏览公共留言</button></div><p class="muted">约数分钟 · 建议开启声音 · 6 站互动</p></div><div class="mapbox">${ROUTE_MAP}<p>代表性地点及路线示意 · 于都至陕北</p></div></section>`;
- $('begin').onclick=()=>film(-1);$('coverWall').onclick=()=>openWall()}
+function cover(){stop();screen='cover';step=-1;historyPath=[];main.innerHTML=`<section class="hero"><div class="heroText"><p class="eyebrow">历史互动纪事 · 90 周年特别篇</p><h1>长征电报</h1><h2>一封未送达的信</h2><p class="lead">从 2026 年回望长征胜利 90 周年。沿着历史路线，听见风雪与岁月，在一次次选择中整理属于你的长征记录。</p><div class="actions"><button class="primary" id="begin">播放开场动画</button><button id="coverWall">浏览公共留言</button></div><p class="muted">约数分钟 · 建议开启声音 · 6 站互动</p></div><div class="mapbox">${mapNode()}<p>代表性地点及路线示意 · 于都至陕北</p></div></section>`;
+ $('begin').onclick=()=>film(-1);$('coverWall').onclick=()=>openWall();let hero=main.querySelector('.mapwalk');if(hero){stopDots(hero,6);placeWalker(hero,0,false)}}
 function rail(){return '<div class="rail">'+SCENES.map((s,i)=>`<span class="${i===step?'active':i<step?'done':''}">${i+1} · ${s.place}</span>`).join('')+'<span>陕北</span></div>'}
 const SOURCES=['media/opening.mp4','media/opening.webm'];
 function film(i){
- stop();step=i;screen='film';let opening=i<0,s=opening?null:SCENES[i],range=CHAPTERS[i+1],start=range[0],end=range[1];
+ stop();step=i;screen='film';if(i>=0)reached=Math.max(reached,i);let opening=i<0,s=opening?null:SCENES[i],range=CHAPTERS[i+1],start=range[0],end=range[1];
  main.innerHTML=`<section class="screen"><p class="eyebrow">${opening?'序章 · 时间回溯':`第 ${i+1} 站 · ${s.date}`}</p><h2>${opening?'从 2026 回到 1934':s.place+' · '+s.title}</h2>${opening?'':rail()}<div class="stage"><video id="film" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video><button class="bigPlay" id="bigPlay" hidden>▶ 点击播放</button><p class="loadTip" id="loadTip">视频加载中…</p></div><div class="stageControls"><button id="pause">暂停</button><button id="replay">重播</button><button id="full">全屏</button><div class="progress"><i id="bar"></i></div><span id="time">加载中</span></div><div id="after" class="choices" hidden></div><p class="muted">本段视频播放结束后出现选择。</p></section>`;
  video=$('film');let v=video,finished=false,ready=false,frame=0,srcIndex=0;v.muted=!sound;
  const bigPlay=$('bigPlay'),loadTip=$('loadTip');
@@ -38,12 +43,12 @@ function film(i){
  v.onpause=()=>{if(active()&&!finished){$('pause').textContent='继续';$('time').textContent='已暂停'}};
  v.onended=complete;
  v.onerror=()=>{if(!active())return;
-  if(srcIndex<SOURCES.length-1){srcIndex++;ready=false;v.src=SOURCES[srcIndex]+'?edition=7';v.load();$('time').textContent='正在切换播放格式…';return}
+  if(srcIndex<SOURCES.length-1){srcIndex++;ready=false;v.src=SOURCES[srcIndex]+'?edition=8';v.load();$('time').textContent='正在切换播放格式…';return}
   loadTip.hidden=true;$('time').textContent='视频加载失败，请刷新页面后重试。'};
  $('pause').onclick=()=>{if(finished){finished=false;$('after').hidden=true;v.currentTime=start;return}if(v.paused)play();else v.pause()};
  $('replay').onclick=()=>{finished=false;$('after').hidden=true;if(Math.abs(v.currentTime-start)<.02)play();else v.currentTime=start};
  $('full').onclick=()=>{if(v.webkitEnterFullscreen){v.webkitEnterFullscreen();return}let el=document.querySelector('.stage');if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen?.()};
- v.src=SOURCES[0]+'?edition=7';v.load();
+ v.src=SOURCES[0]+'?edition=8';v.load();
 }
 
 function reveal(i){let box=$('after');box.hidden=false;if(i<0){box.innerHTML='<button class="primary" id="next">进入 1934 年 · 于都</button>'; $('next').onclick=()=>film(0);return}
@@ -52,9 +57,18 @@ function reveal(i){let box=$('after');box.hidden=false;if(i<0){box.innerHTML='<b
 }
 function choose(i,j){let s=SCENES[i],label=choices(i)[j],beat=BRANCH_BEATS[i][i===0?0:historyPath[i-1].choice][j];historyPath[i]={choice:j,label,place:s.place,feedback:beat};screen='fact';
  main.innerHTML=`<section class="screen"><p class="eyebrow">第 ${i+1} 站 · 记录已收录</p><div class="panel"><h2>${safe(label)}</h2><p>${safe(beat)}</p><div class="fact"><p class="eyebrow">历史卡片 · ${safe(s.date)}</p><h3>${safe(s.place)} · 真实历史</h3><p>${safe(s.fact)}</p><a href="${safe(s.url)}" target="_blank" rel="noopener">查看资料来源 ↗</a></div><p class="muted">你的选择决定记录重点与后续可选线索。故事中的记录员与信件为虚构，历史事件依据资料呈现。</p><button class="primary" id="next">${i===5?'查看旅程档案':'前往 '+SCENES[i+1].place}</button></div></section>`;
- $('next').onclick=()=>i===5?ending():film(i+1);
+ $('next').onclick=i===5?ending:()=>walkStop(i);
 }
-function ending(){stop();screen='ending';let people=historyPath[5]?.choice===0,edition=historyPath[2].choice*2+historyPath[4].choice;
+function walkStop(from){
+ stop();screen='map';reached=Math.max(reached,from);let to=from+1;
+ main.innerHTML=`<section class="screen"><p class="eyebrow">第 ${to+1} 站即将抵达</p><h2>${SCENES[to].place} · ${SCENES[to].date}</h2><div class="mapbox">${mapNode()}<p>小通信员正从${SCENES[from].place}走向${SCENES[to].place}，沿途各站到过的都会留下脚点。</p></div><div class="actions"><button class="primary" id="arrive">直接前往 ${SCENES[to].place}</button></div></section>`;
+ let host=main.querySelector('.mapwalk');stopDots(host,from);
+ placeWalker(host,from,false);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>placeWalker(host,to,true)));
+ let t=setTimeout(()=>film(to),2000);
+ $('arrive').onclick=()=>{clearTimeout(t);film(to)};
+}
+function ending(){stop();screen='ending';reached=5;let people=historyPath[5]?.choice===0,edition=historyPath[2].choice*2+historyPath[4].choice;
  let selected=people?[0,3,5]:[1,2,4],title=END_TITLES[edition][people?0:1];
  main.innerHTML=`<section class="screen"><p class="eyebrow">终章 · 1936 年长征胜利</p><div class="panel"><h2>${title}</h2><p class="lead">旅程已抵达陕北的历史回望。你选择了${people?'为长征中的人':'为历史关头的抉择'}留下记录。</p><div class="archive">${selected.map(i=>`<div><b>${safe(SCENES[i].place)}</b> · ${safe(SCENES[i].fact)}</div>`).join('')}</div><h3>你的记录路线</h3><div class="archive">${historyPath.map(h=>`<div><b>${safe(h.place)} · ${safe(h.label)}</b><br>${safe(h.feedback)}</div>`).join('')}</div><h3>愿意留下寄语吗？</h3><p>你可以写下对长征的感谢，或对革命先烈的缅怀。公开留言经审核后会汇入公共留言墙，供其他访问者阅读。</p><div class="actions"><button class="primary" id="write">写下寄语</button><button id="read">浏览留言墙</button><button id="finish">结束旅程</button></div><div id="formArea"></div></div></section>`;
  $('write').onclick=()=>messageForm($('formArea'));$('read').onclick=()=>openWall();$('finish').onclick=cover;
@@ -69,7 +83,14 @@ async function loadWall(kind='',offset=0){let body=$('modalBody');try{let d=awai
  $('filter').value=kind;$('filter').onchange=e=>loadWall(e.target.value);if($('prev'))$('prev').onclick=()=>loadWall(kind,Math.max(0,offset-24));if($('more'))$('more').onclick=()=>loadWall(kind,offset+24);$('writeWall').onclick=()=>messageForm($('wallForm'));
  }catch{body.innerHTML='<p>暂时无法读取留言墙，请稍后再试。</p>'}}
 $('closeModal').onclick=()=>modal.close();modal.onclose=()=>{if(wasPlaying&&video)video.play().catch(()=>{});wasPlaying=false};
-$('mapBtn').onclick=()=>showModal('长征旅程地图','<div class="mapbox">'+ROUTE_MAP+'<p>代表性地点及路线示意，陕北为旅程历史回望。</p></div>');
+$('mapBtn').onclick=()=>openMap();
+function openMap(){
+ let unlocked=screen==='ending'?6:Math.max(0,reached);
+ showModal('长征旅程地图',`${mapNode()}<p class="muted" id="mapHint">${unlocked>=6?'全部站点都已解锁，点任意一站，小通信员会走过去并带你回看：':'已解锁到第 '+(Math.min(unlocked,5)+1)+' 站，点亮过的站点可以回看，未解锁的暂时点不动。'}</p>`);
+ let host=$('modalBody').querySelector('.mapwalk');stopDots(host,unlocked);placeWalker(host,screen==='ending'?6:Math.max(0,step),false);
+ let busy=false;
+ host.querySelectorAll('g[data-stop]').forEach(g=>{let n=+g.dataset.stop;g.onclick=()=>{if(busy||n>unlocked)return;busy=true;placeWalker(host,n,true);wasPlaying=false;setTimeout(()=>{modal.close();n>=6?ending():film(n)},WALK_MS+120)}});
+}
 $('wallBtn').onclick=openWall;$('home').onclick=e=>{e.preventDefault();if(modal.open)modal.close();cover()};
 $('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'声音开启':'声音关闭';$('soundBtn').setAttribute('aria-pressed',String(sound));if(video)video.muted=!sound};
 cover();

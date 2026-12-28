@@ -46,7 +46,7 @@ const types = {
 
 const staticFiles = new Set([
   'index.html', 'style.css', 'app.js', 'api.js', 'data.js', 'branch.js', 'admin.html',
-  'favicon.svg', 'media/opening.mp4', 'media/opening.webm', 'media/poster.jpg',
+  'favicon.svg', 'media/opening.mp4', 'media/opening.webm', 'media/poster.jpg', 'media/mascot.png',
 ]);
 
 const compressible = new Set(['.html', '.js', '.css', '.svg', '.txt']);
