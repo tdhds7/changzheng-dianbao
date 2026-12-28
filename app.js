@@ -81,7 +81,7 @@ function rail(){return '<div class="chPills">'+SCENES.map((s,i)=>`<span class="$
 const SOURCES=['media/opening.mp4','media/opening.webm'];
 function film(i){
  stop();step=i;screen='film';if(i>=0)reached=Math.max(reached,i);let opening=i<0,s=opening?null:SCENES[i],range=CHAPTERS[i+1],start=range[0],end=range[1];
- const useImg=!location.search.includes('code=1')&&window.innerWidth>=720&&!opening;
+ const useImg=location.search.includes('imgstation')&&window.innerWidth>=720&&!opening; // 站点页默认回到代码版（与序章一致），加 ?imgstation=1 可看图片壳
  const CPID=(i,opening)=>opening?'序 / 1934':'0'+(i+1)+' / '+SCENES[i].place;
  let head='',railH='',stageH='';
  if(useImg){
