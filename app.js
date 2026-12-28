@@ -14,11 +14,23 @@ function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 const MAP_PTS=[[505.9,310.1],[436.2,307.3],[411.6,292],[364.4,260.6],[363,256],[367.6,232.3],[425.5,198.1]],MAP_VB=[760,480],WALK_MS=1050;
 let reached=-1;
 function mapNode(){return `<div class="mapwalk">${ROUTE_MAP}<div class="walker" style="left:${MAP_PTS[0][0]/MAP_VB[0]*100}%;top:${MAP_PTS[0][1]/MAP_VB[1]*100}%"><img src="media/mascot.png" alt="小红军通信员"></div></div>`}
-function stopDots(host,unlocked){host.querySelectorAll('g[data-stop]').forEach(g=>{let n=+g.dataset.stop;g.classList.toggle('locked',n>unlocked);g.classList.toggle('hit',n<=unlocked)})}
+const STATION_NAMES=['于都','黎平','遵义','夹金山','两河口','草地','吴起镇'];
+function markFootprints(host,unlocked){
+ host.querySelectorAll('g[data-stop]').forEach(g=>{
+  let n=+g.dataset.stop,c=g.querySelector('circle'),old=g.querySelector('.foot');
+  if(old)old.remove();
+  if(n>unlocked||!c)return;
+  let x=+c.getAttribute('cx'),y=+c.getAttribute('cy'),f=document.createElementNS('http://www.w3.org/2000/svg','g');
+  f.setAttribute('class','foot');
+  f.innerHTML=`<ellipse cx="${x+13}" cy="${y+17}" rx="6.4" ry="3.4" transform="rotate(-22 ${x+13} ${y+17})"/><ellipse cx="${x+24}" cy="${y+10}" rx="5.4" ry="2.9" transform="rotate(-22 ${x+24} ${y+10})"/>`;
+  g.appendChild(f);
+ });
+}
+function stopDots(host,unlocked,noFoot){host.querySelectorAll('g[data-stop]').forEach(g=>{let n=+g.dataset.stop;g.classList.toggle('locked',n>unlocked);g.classList.toggle('hit',n<=unlocked)});noFoot||markFootprints(host,unlocked)}
 function placeWalker(host,idx,animate){let w=host.querySelector('.walker');if(!w)return;if(!animate)w.style.transition='none';w.style.left=(MAP_PTS[idx][0]/MAP_VB[0]*100)+'%';w.style.top=(MAP_PTS[idx][1]/MAP_VB[1]*100)+'%';if(!animate){void w.offsetWidth;w.style.transition=''}else{w.classList.add('walking');setTimeout(()=>w.classList.remove('walking'),WALK_MS+80)}}
 function stop(){if(video){video.pause();video=null}}
 function cover(){stop();screen='cover';step=-1;historyPath=[];main.innerHTML=`<section class="hero"><div class="heroText"><p class="eyebrow">历史互动纪事 · 90 周年特别篇</p><h1>长征电报</h1><h2>一封未送达的信</h2><p class="lead">从 2026 年回望长征胜利 90 周年。沿着历史路线，听见风雪与岁月，在一次次选择中整理属于你的长征记录。</p><div class="actions"><button class="primary" id="begin">播放开场动画</button><button id="coverWall">浏览公共留言</button></div><p class="muted">约数分钟 · 建议开启声音 · 6 站互动</p></div><div class="mapbox">${mapNode()}<p>代表性地点及路线示意 · 于都至陕北</p></div></section>`;
- $('begin').onclick=()=>film(-1);$('coverWall').onclick=()=>openWall();let hero=main.querySelector('.mapwalk');if(hero){stopDots(hero,6);placeWalker(hero,0,false)}}
+ $('begin').onclick=()=>film(-1);$('coverWall').onclick=()=>openWall();let hero=main.querySelector('.mapwalk');if(hero){stopDots(hero,6,true);placeWalker(hero,0,false)}}
 function rail(){return '<div class="rail">'+SCENES.map((s,i)=>`<span class="${i===step?'active':i<step?'done':''}">${i+1} · ${s.place}</span>`).join('')+'<span>陕北</span></div>'}
 const SOURCES=['media/opening.mp4','media/opening.webm'];
 function film(i){
@@ -43,12 +55,12 @@ function film(i){
  v.onpause=()=>{if(active()&&!finished){$('pause').textContent='继续';$('time').textContent='已暂停'}};
  v.onended=complete;
  v.onerror=()=>{if(!active())return;
-  if(srcIndex<SOURCES.length-1){srcIndex++;ready=false;v.src=SOURCES[srcIndex]+'?edition=8';v.load();$('time').textContent='正在切换播放格式…';return}
+  if(srcIndex<SOURCES.length-1){srcIndex++;ready=false;v.src=SOURCES[srcIndex]+'?edition=10';v.load();$('time').textContent='正在切换播放格式…';return}
   loadTip.hidden=true;$('time').textContent='视频加载失败，请刷新页面后重试。'};
  $('pause').onclick=()=>{if(finished){finished=false;$('after').hidden=true;v.currentTime=start;return}if(v.paused)play();else v.pause()};
  $('replay').onclick=()=>{finished=false;$('after').hidden=true;if(Math.abs(v.currentTime-start)<.02)play();else v.currentTime=start};
  $('full').onclick=()=>{if(v.webkitEnterFullscreen){v.webkitEnterFullscreen();return}let el=document.querySelector('.stage');if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen?.()};
- v.src=SOURCES[0]+'?edition=8';v.load();
+ v.src=SOURCES[0]+'?edition=10';v.load();
 }
 
 function reveal(i){let box=$('after');box.hidden=false;if(i<0){box.innerHTML='<button class="primary" id="next">进入 1934 年 · 于都</button>'; $('next').onclick=()=>film(0);return}
@@ -61,12 +73,13 @@ function choose(i,j){let s=SCENES[i],label=choices(i)[j],beat=BRANCH_BEATS[i][i=
 }
 function walkStop(from){
  stop();screen='map';reached=Math.max(reached,from);let to=from+1;
- main.innerHTML=`<section class="screen"><p class="eyebrow">第 ${to+1} 站即将抵达</p><h2>${SCENES[to].place} · ${SCENES[to].date}</h2><div class="mapbox">${mapNode()}<p>小通信员正从${SCENES[from].place}走向${SCENES[to].place}，沿途各站到过的都会留下脚点。</p></div><div class="actions"><button class="primary" id="arrive">直接前往 ${SCENES[to].place}</button></div></section>`;
+ main.innerHTML=`<section class="screen"><p class="eyebrow">第 ${to+1} 站即将抵达</p><h2>${SCENES[to].place} · ${SCENES[to].date}</h2><div class="mapbox">${mapNode()}<p class="walkNote" id="walkNote">小通信员背好挎包，从${SCENES[from].place}出发</p></div><div class="actions"><button class="primary" id="arrive">直接前往 ${SCENES[to].place}</button></div></section>`;
  let host=main.querySelector('.mapwalk');stopDots(host,from);
  placeWalker(host,from,false);
  requestAnimationFrame(()=>requestAnimationFrame(()=>placeWalker(host,to,true)));
- let t=setTimeout(()=>film(to),2000);
- $('arrive').onclick=()=>{clearTimeout(t);film(to)};
+ let note=$('walkNote'),t1=setTimeout(()=>{if(note)note.textContent='沿着电报上的线索，路过一个个还没点亮的站'},Math.round(WALK_MS*.45)),t2=setTimeout(()=>{if(note)note.textContent='已抵达 '+SCENES[to].place+'，把这一段记进电报里'},WALK_MS+120);
+ let t=setTimeout(()=>film(to),2600);
+ $('arrive').onclick=()=>{clearTimeout(t);clearTimeout(t1);clearTimeout(t2);film(to)};
 }
 function ending(){stop();screen='ending';reached=5;let people=historyPath[5]?.choice===0,edition=historyPath[2].choice*2+historyPath[4].choice;
  let selected=people?[0,3,5]:[1,2,4],title=END_TITLES[edition][people?0:1];
@@ -86,10 +99,12 @@ $('closeModal').onclick=()=>modal.close();modal.onclose=()=>{if(wasPlaying&&vide
 $('mapBtn').onclick=()=>openMap();
 function openMap(){
  let unlocked=screen==='ending'?6:Math.max(0,reached);
- showModal('长征旅程地图',`${mapNode()}<p class="muted" id="mapHint">${unlocked>=6?'全部站点都已解锁，点任意一站，小通信员会走过去并带你回看：':'已解锁到第 '+(Math.min(unlocked,5)+1)+' 站，点亮过的站点可以回看，未解锁的暂时点不动。'}</p>`);
+ showModal('长征旅程地图',`${mapNode()}<p class="walkNote" id="mapNote">${unlocked>=6?'全部站点都已解锁：点任意一站，小通信员会走过去并带你回看。':'已解锁到第 '+(Math.min(unlocked,5)+1)+' 站，亮着的站可以点，灰的还没走到。'}</p>`);
  let host=$('modalBody').querySelector('.mapwalk');stopDots(host,unlocked);placeWalker(host,screen==='ending'?6:Math.max(0,step),false);
- let busy=false;
- host.querySelectorAll('g[data-stop]').forEach(g=>{let n=+g.dataset.stop;g.onclick=()=>{if(busy||n>unlocked)return;busy=true;placeWalker(host,n,true);wasPlaying=false;setTimeout(()=>{modal.close();n>=6?ending():film(n)},WALK_MS+120)}});
+ let busy=false,note=$('mapNote');
+ host.querySelectorAll('g[data-stop]').forEach(g=>{let n=+g.dataset.stop;g.onclick=()=>{if(busy||n>unlocked)return;busy=true;if(note)note.textContent='小通信员正向 '+STATION_NAMES[n]+' 走去';placeWalker(host,n,true);wasPlaying=false;
+   setTimeout(()=>{if(note)note.textContent='到了 '+STATION_NAMES[n]+'，翻开这一页'},WALK_MS-160);
+   setTimeout(()=>{modal.close();n>=6?ending():film(n)},WALK_MS+520)}});
 }
 $('wallBtn').onclick=openWall;$('home').onclick=e=>{e.preventDefault();if(modal.open)modal.close();cover()};
 $('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'声音开启':'声音关闭';$('soundBtn').setAttribute('aria-pressed',String(sound));if(video)video.muted=!sound};
