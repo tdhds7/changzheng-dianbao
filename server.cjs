@@ -63,8 +63,8 @@ function sendFile(req, res, rel) {
     ...securityHeaders,
     'Content-Type': types[ext] || 'application/octet-stream',
     'Accept-Ranges': 'bytes',
-    // 视频长缓存，页面文件每次校验
-    'Cache-Control': isMedia ? 'public, max-age=604800' : 'no-cache',
+    // 视频长缓存；页面与脚本每次都必须重新取（内测期用 no-store，避免本地预览吃旧缓存）
+    'Cache-Control': isMedia ? 'public, max-age=604800' : 'no-store, max-age=0, must-revalidate',
   };
 
   // 分段请求（拖动进度条、手机边下边播都依赖它）
