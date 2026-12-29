@@ -666,7 +666,7 @@ body.imgcover .stFill img{width:min(1080px,90%);height:auto;opacity:.9;filter:se
 .fsStage .fsHot.hMap{left:63.3%;top:4.4%;width:9.2%;height:6.2%}
 .fsStage .fsHot.hWall{left:73.5%;top:4.4%;width:9.8%;height:6.2%}
 .fsStage .fsHot.hSound{left:84.5%;top:4.4%;width:10.2%;height:6.2%}
-.fsStage .fsHot.hLedger{left:75.4%;top:43.2%;width:22.4%;height:13.6%;border-radius:6px}
+.fsStage .fsHot.hLedger{left:75.4%;top:30.4%;width:22.4%;height:13.2%;border-radius:6px}
 .fsStage .fsHot.hS0,.fsStage .fsHot.hS1,.fsStage .fsHot.hS2,.fsStage .fsHot.hS3,.fsStage .fsHot.hS4,.fsStage .fsHot.hS5{left:4.3%;width:9%;height:5%;border-radius:4px}
 .fsStage .fsHot.hS0{top:22.7%}.fsStage .fsHot.hS1{top:31.6%}.fsStage .fsHot.hS2{top:39.5%}
 .fsStage .fsHot.hS3{top:47.6%}.fsStage .fsHot.hS4{top:55.5%}.fsStage .fsHot.hS5{top:63.4%}
