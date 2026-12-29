@@ -682,3 +682,14 @@ body.fsMode main{padding-top:0}
  .fsStage .capBar,.fsStage .filmBar{position:static;width:auto;padding:6px 10px}
  .fsStage .filmBar{flex-wrap:wrap}
  .fsStage .fsHot{display:none}}
+
+/* 右侧三张卡片热区 + 弹窗内容 */
+.fsStage .fsHot.hArchive{left:76.5%;top:13%;width:21.5%;height:14.5%;border-radius:6px}
+.fsStage .fsHot.hLetter{left:76.5%;top:43.6%;width:21.5%;height:13.5%;border-radius:6px}
+.arcList{display:grid;gap:10px;margin:4px 0 12px}
+.arcItem{display:flex;gap:11px;padding:11px 13px;background:#f4e7cf;border:1px solid #d8bf9c;border-radius:8px}
+.arcNum{color:var(--red);font-weight:700;font-size:13px;line-height:1.9}
+.arcItem b{display:block;margin-bottom:4px;font-size:15px}
+.arcItem p{margin:0 0 6px;font-size:14px;line-height:1.65}
+.arcItem a{font-size:13px;color:var(--red)}
+.letterP{margin:0 0 12px;font-family:"KaiTi",serif;font-size:16.5px;line-height:1.9;text-indent:2em}

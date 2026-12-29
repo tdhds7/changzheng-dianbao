@@ -144,6 +144,8 @@ function film(i){
    <button class="fsHot hWall" data-hot="wall" aria-label="公共留言墙"></button>
    <button class="fsHot hSound" data-hot="sound" aria-label="声音开启"></button>
    <button class="fsHot hLedger" data-hot="ledger" aria-label="记录员手记"></button>
+   <button class="fsHot hArchive" data-hot="archive" aria-label="史实档案"></button>
+   <button class="fsHot hLetter" data-hot="letter" aria-label="未送达的信"></button>
    ${opening?'':SCENES.map((x,k)=>`<button class="fsHot hS${k}" data-hot="s${k}" aria-label="${safe(x.place)}"></button>`).join('')}
    <div class="capBar"><span class="capTag">电报</span><p id="teleText"></p></div>
    <button class="bigPlay" id="bigPlay" hidden>▶ 点击播放</button>
@@ -160,6 +162,8 @@ function film(i){
   :`<section class="screen station${useImg?' isImg':''}">${head}${railH}${stageH}<div id="after" class="choices" hidden></div>${useImg?'':'<p class="muted">本段视频播放结束后出现选择。</p>'}</section>`;
  main.querySelectorAll('.stNav [data-hot], .stExtra [data-hot], .fsStage [data-hot]').forEach(b=>b.onclick=()=>{let k=b.dataset.hot;
   if(k==='mapBtn')openMap();else if(k==='wall')openWall();else if(k==='ledger')openLedger();else if(k==='sound')$('soundBtn').click();
+  else if(k==='archive')openArchive();else if(k==='letter')openLetter();
+  if(k==='archive'||k==='letter'||k==='ledger'||k==='wall')return;
   else if(/^s\d$/.test(k))film(+k.slice(1))});
  video=$('film');typeLine($('teleText'),TYPED[Math.max(0,i)]);let v=video,finished=false,ready=false,frame=0,srcIndex=0;v.muted=!sound;v.playbackRate=rate;
  const bigPlay=$('bigPlay'),loadTip=$('loadTip'),rateSel=$('rate'),skipBtn=$('skip');
@@ -279,6 +283,18 @@ function openLedger(){
  $('closeDrawer').onclick=closeDrawer;d.onclick=e=>{if(e.target===d)closeDrawer()};
  $('ledgerGo').onclick=()=>{closeDrawer();let m=historyPath.filter(Boolean).length;if(m>=6)ending();else if(screen==='cover')film(0);else film(m)};
  beep(720,.05,.03);
+}
+const LETTER_P=[
+ '一九三四年十月，于都河畔。我把这封信折好，塞进胸前的口袋：若队伍要翻雪山、过草地，就让它跟着走。',
+ '信里没有写大道理，只写了一句——我们往前走，是为了让后来的人不必再走这条路。',
+ '一九三六年十月，会宁。这封信始终没有寄出，如今夹在这本记录册的最后一页。'
+];
+function openArchive(){
+ const html=SCENES.map((s,i)=>`<article class="arcItem"><span class="arcNum">0${i+1}</span><div><b>${safe(s.place)} · ${safe(s.date)}</b><p>${safe(s.fact)}</p><a href="${s.url}" target="_blank" rel="noreferrer">原文出处 ↗</a></div></article>`).join('');
+ showModal('史实档案 · 六站纪要',`<div class="arcList">${html}</div><p class="muted">以上为公开史料摘要，点击各站「原文出处」可查看来源。</p>`);
+}
+function openLetter(){
+ showModal('未送达的信',LETTER_P.map(t=>`<p class="letterP">${safe(t)}</p>`).join('')+'<p class="muted">故事人物与信件为艺术虚构。</p>');
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
 $('ledgerBtn').onclick=openLedger;
