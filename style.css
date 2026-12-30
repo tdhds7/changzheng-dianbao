@@ -693,3 +693,62 @@ body.fsMode main{padding-top:0}
 .arcItem p{margin:0 0 6px;font-size:14px;line-height:1.65}
 .arcItem a{font-size:13px;color:var(--red)}
 .letterP{margin:0 0 12px;font-family:"KaiTi",serif;font-size:16.5px;line-height:1.9;text-indent:2em}
+
+/* ===== 手机端首页（代码版）单列修复：后期 v41 三列全局规则与 max-width:1000px 三列规则在窄屏未回退，此处统一恢复单列 ===== */
+@media (max-width:760px){
+  .homeStage{grid-template-columns:minmax(0,1fr);gap:14px;padding:12px 0 28px}
+  .stageLeft{display:block;padding-top:0}
+  .yearTop,.yearBottom{display:block;font-size:16px;letter-spacing:1px;margin:2px 2px}
+  .trailV{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 9px;padding:2px 0 4px;margin:4px 0 2px;border-left:0}
+  .trailV li{padding:5px 11px;font-size:12.5px;letter-spacing:.5px;gap:6px}
+  .trailV li::before{display:none}
+  .trailV .ic{width:15px;height:15px}
+  .stageCenter{min-width:0;width:100%}
+  .stageCenter .mapSheet{padding:7px 7px 3px}
+  .mapFoot{font-size:10px;letter-spacing:.4px;margin:5px 2px 2px}
+  .mapCta{margin-top:12px;gap:8px}
+  .mapCta .marchBtn{width:100%;max-width:360px;justify-content:center;padding:11px 18px}
+  .stageRight{gap:10px;padding-top:2px}
+  .archCard{padding:12px 46px 12px 12px;gap:10px;align-items:center}
+  .archCard b{font-size:15.5px;letter-spacing:.5px}
+  .archCard .acText small{display:block;font-size:10.5px;line-height:1.5;margin-top:2px}
+  .archCard .ic{width:26px;height:26px}
+  .archStamp{right:10px;font-size:11px;padding:4px}
+  .stageMascot{flex-direction:column;align-items:center;justify-content:center;margin:4px 0 0;gap:6px}
+  .stageMascot img{width:132px}
+  .floatNote{position:static;left:auto;bottom:auto;display:inline-block;white-space:normal;text-align:center;margin:0;padding:5px 12px;font-size:11.5px}
+  .marchStrip{position:static;left:auto;bottom:auto;width:min(300px,82%);max-height:none;margin:10px auto 0;display:block}
+}
+
+/* ===== 开场「旅程时间说明」弹窗 ===== */
+dialog{overflow-y:auto}
+.introWrap{font-size:14.5px;line-height:1.85;color:var(--ink)}
+.introLead{margin:0 0 14px;color:var(--muted);font-size:14px}
+.introRanges{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+.introRange{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#f6ead2;display:flex;flex-direction:column;gap:5px}
+.introRangeMain{border-color:var(--red);background:linear-gradient(180deg,#fcf0da,#f4ddb8)}
+.introRangeTail{background:#f3e8d2}
+.irTag{align-self:flex-start;font-size:12px;letter-spacing:2px;color:#fff5e3;background:var(--red);border-radius:20px;padding:2px 11px;line-height:1.7}
+.introRangeTail .irTag{background:#8a6a45}
+.irDates{font-size:20px;letter-spacing:.5px;color:var(--red);font-family:Georgia,"Times New Roman","SimSun",serif;line-height:1.3}
+.introRangeTail .irDates{color:#6f5230}
+.irPath{font-size:12.5px;line-height:1.7;color:#6b5236}
+.introP{margin:0 0 11px}
+.introP b{color:var(--red)}
+.introRole{background:#f2e4ca;border-left:4px solid var(--gold);padding:10px 14px;border-radius:0 8px 8px 0;margin:2px 0 16px}
+.introFooter{position:sticky;bottom:10px;z-index:2;margin-top:16px}
+.introBtns{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.introBtns .primary{padding:11px 22px;font-size:15px;border-radius:8px;letter-spacing:1px}
+.introGhost{background:transparent;border:1px solid var(--line);color:var(--muted);padding:10px 18px;border-radius:8px;font-size:14px;min-height:42px}
+.introGhost:hover{color:var(--red);border-color:var(--red)}
+.introHint{margin:9px 0 0;font-size:12px;color:var(--muted);text-align:center}
+@media(max-width:640px){
+  .dialogHead{font-size:18px;margin-bottom:9px}
+  .introRanges{grid-template-columns:1fr}
+  .irDates{font-size:18px}
+  .introWrap{font-size:14px}
+  .introFooter{bottom:8px;padding:11px 12px;background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:0 10px 24px rgba(90,67,38,.22)}
+  .introBtns{flex-direction:column;align-items:stretch;gap:9px}
+  .introBtns .primary,.introGhost{width:100%;justify-content:center}
+  .introHint{display:none}
+}
