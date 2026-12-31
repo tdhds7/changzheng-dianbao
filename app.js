@@ -191,11 +191,11 @@ function film(i){
  v.onpause=()=>{if(active()&&!finished){$('pause').textContent='继续';$('time').textContent='已暂停'}};
  v.onended=complete;
  v.onerror=()=>{if(!active())return;
-  if(srcIndex<SOURCES.length-1){srcIndex++;ready=false;v.src=SOURCES[srcIndex]+'?edition=12';v.load();$('time').textContent='正在切换播放格式…';return}
+  if(srcIndex<SOURCES.length-1){srcIndex++;ready=false;v.src=SOURCES[srcIndex]+'?edition=94';v.load();$('time').textContent='正在切换播放格式…';return}
   loadTip.hidden=true;$('time').textContent='视频加载失败，请刷新页面后重试。'};
  $('pause').onclick=()=>{if(finished){finished=false;$('after').hidden=true;v.currentTime=start;return}if(v.paused)play();else v.pause()};
  $('replay').onclick=()=>{finished=false;$('after').hidden=true;if(Math.abs(v.currentTime-start)<.02)play();else v.currentTime=start};
- v.src=SOURCES[0]+'?edition=12';v.load();
+ v.src=SOURCES[0]+'?edition=94';v.load();
 }
 
 function reveal(i){let box=$('after');box.hidden=false;if(i<0){box.innerHTML='<button class="primary" id="next">进入 1934 年 · 于都</button>'; $('next').onclick=()=>film(0);return}

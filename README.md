@@ -9,7 +9,7 @@
 | `index.html` / `style.css` / `app.js` | 页面、样式、交互逻辑（章节时间轴在 `app.js` 顶部的 `CHAPTERS`） |
 | `data.js` | 6 站地点、日期、剧情、史实与资料来源，以及旅程地图 SVG |
 | `branch.js` | 分支文案与结局标题 |
-| `media/opening.mp4` | 开场动画，1920×1080 H.264 + AAC，约 40MB（由原 197MB WebM 无损画质地转码而来） |
+| `media/opening.mp4` | 开场动画，1280×720 H.264 + AAC，约 17.5MB（2026-12-31 由原 1920×1080 / 47MB 版压缩，完整保留时长、字幕与配音，已加 faststart；原始 1080p 版备份在 `_tools/opening_原始47MB_1080p.mp4`，`_tools` 不入库） |
 | `media/poster.jpg` | 视频封面图 |
 | `server.cjs` | Node 服务：静态资源 + 分段视频 + 留言接口 + `/admin` 审核后台 |
 | `build.cjs` | 构建脚本：`media/opening.mp4` 存在时直接跳过 |
