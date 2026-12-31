@@ -1,5 +1,8 @@
 const CHAPTERS=[[0,21.567],[21.567,46.0],[46.0,78.267],[78.267,113.467],[113.467,140.234],[140.234,176.08],[176.08,212.813]];
 const $=id=>document.getElementById(id),main=$('main'),modal=$('modal');
+// 留言墙总开关：纯静态托管（GitHub Pages / Netlify / Cloudflare Pages）没有后端时为 false。
+// 以后恢复留言（接入 Supabase 或自建 Node 服务）时，把这里改回 true，并去掉 index.html 顶部留言按钮上的 hidden。
+const WALL_ON=false;
 let step=-1,historyPath=[],sound=true,screen='cover',video=null,wasPlaying=false,rate=1;
 try{let r=+(localStorage.getItem('lmRate')||1);if([0.75,1,1.25,1.5,2].includes(r))rate=r}catch{}
 const variants=[
@@ -79,12 +82,12 @@ function placeWalker(host,idx,animate){let w=host.querySelector('.walker');if(!w
 function stop(){if(video){video.pause();video=null}}
 function cover(){stop();screen='cover';step=-1;historyPath=[];
  const useImg=!location.search.includes('code=1')&&window.innerWidth>=720;
- const HOWTO=`<section class="howto"><div><b>01</b><h3>看一段</h3><p>每一站是一段按配音对齐的短片，可调倍速，也可以直接跳过。</p></div><div><b>02</b><h3>做一次选择</h3><p>读完史实资料再选，我会把这一页盖进记录册，随时可以翻看。</p></div><div><b>03</b><h3>留下一句</h3><p>写给长征，或写给先烈。审核通过后汇入公共留言墙。</p></div></section>`;
- const CODE=`<section class="homeStage"><div class="stageLeft">${timelineHtml()}</div><div class="stageCenter"><div class="mapSheet"><span class="mapTitle">长征路线图</span><span class="mapSeal" aria-hidden="true">长征</span>${mapNode()}<p class="mapFoot">代表性地点及路线示意 · 于都至陕北</p></div><div class="mapCta"><button class="marchBtn" id="begin"><span class="mbArrow">▸</span><span class="mbText"><b>重走长征路</b><small>体验一段伟大的旅程 · 约数分钟 · 建议开启声音</small></span></button><button class="linkBtn" id="coverWall">先去公共留言墙看看</button></div></div><div class="stageRight">${ARCH_CARDS.map((c,i)=>`<button class="archCard" data-arch="${i}">${ic(ARCH_ICONS[i])}<span class="acText"><b>${c[0]}</b><small>${c[1]}</small></span><span class="archStamp">${['史实','手记','信'][i]}</span></button>`).join('')}<div class="stageMascot"><img src="${POSES.wave}" alt="Q 版小红军通信员捧着电报向你挥手"><span class="floatNote">跟我走，第一站于都</span></div></div><img class="marchStrip" src="media/march.png" alt="红军长征行军剪影"></section>`;
+ const HOWTO=`<section class="howto"><div><b>01</b><h3>看一段</h3><p>每一站是一段按配音对齐的短片，可调倍速，也可以直接跳过。</p></div><div><b>02</b><h3>做一次选择</h3><p>读完史实资料再选，我会把这一页盖进记录册，随时可以翻看。</p></div>${WALL_ON?`<div><b>03</b><h3>留下一句</h3><p>写给长征，或写给先烈。审核通过后汇入公共留言墙。</p></div>`:`<div><b>03</b><h3>收好记录</h3><p>每一次选择都会盖进记录册，随时翻看你走过的六站与手记。</p></div>`}</section>`;
+ const CODE=`<section class="homeStage"><div class="stageLeft">${timelineHtml()}</div><div class="stageCenter"><div class="mapSheet"><span class="mapTitle">长征路线图</span><span class="mapSeal" aria-hidden="true">长征</span>${mapNode()}<p class="mapFoot">代表性地点及路线示意 · 于都至陕北</p></div><div class="mapCta"><button class="marchBtn" id="begin"><span class="mbArrow">▸</span><span class="mbText"><b>重走长征路</b><small>体验一段伟大的旅程 · 约数分钟 · 建议开启声音</small></span></button>${WALL_ON?'<button class="linkBtn" id="coverWall">先去公共留言墙看看</button>':''}</div></div><div class="stageRight">${ARCH_CARDS.map((c,i)=>`<button class="archCard" data-arch="${i}">${ic(ARCH_ICONS[i])}<span class="acText"><b>${c[0]}</b><small>${c[1]}</small></span><span class="archStamp">${['史实','手记','信'][i]}</span></button>`).join('')}<div class="stageMascot"><img src="${POSES.wave}" alt="Q 版小红军通信员捧着电报向你挥手"><span class="floatNote">跟我走，第一站于都</span></div></div><img class="marchStrip" src="media/march.png" alt="红军长征行军剪影"></section>`;
  // 首屏热区：[key, left%, top%, width%, height%, 提示]
  const HOTS=[
   ['mapBtn','62.9','4.2','9.2','4.2','旅程地图'],
-  ['wall','73.4','4.2','9.0','4.2','公共留言墙'],
+  ...(WALL_ON?[['wall','73.4','4.2','9.0','4.2','公共留言墙']]:[]),
   ['sound','83.0','4.2','11.2','4.2','声音开关'],
   ['map','16.1','18.7','59.1','74.2','点这里开始 · 重走长征路'],
   ['arch0','79.6','17.3','18.9','11.6','史实档案'],
@@ -94,9 +97,9 @@ function cover(){stop();screen='cover';step=-1;historyPath=[];
  ];
  const IMG=`<section class="imgCover"><div class="imgStage"><img src="media/ref_p0.jpg?e=88" alt="长征路线图 · 于都至陕北">
 ${HOTS.map(h=>`<button class="hsp" data-hot="${h[0]}" style="left:${h[1]}%;top:${h[2]}%;width:${h[3]}%;height:${h[4]}%" aria-label="${h[5]}"><span>${h[5]}</span></button>`).join('')}
-</div><div class="imgCta"><button class="marchBtn" id="begin"><span class="mbArrow">▸</span><span class="mbText"><b>重走长征路</b><small>体验一段伟大的旅程</small></span></button><button class="linkBtn" id="coverWall">先去公共留言墙看看</button></div></section>`;
+</div><div class="imgCta"><button class="marchBtn" id="begin"><span class="mbArrow">▸</span><span class="mbText"><b>重走长征路</b><small>体验一段伟大的旅程</small></span></button>${WALL_ON?'<button class="linkBtn" id="coverWall">先去公共留言墙看看</button>':''}</div></section>`;
  main.innerHTML=(useImg?IMG:CODE)+HOWTO;
- $('begin').onclick=()=>film(-1);$('coverWall').onclick=()=>openWall();
+ $('begin').onclick=()=>film(-1);{const cw=$('coverWall');if(cw)cw.onclick=()=>openWall();}
  main.querySelectorAll('[data-arch]').forEach(b=>b.onclick=()=>{let a=ARCH_TEXT[+b.dataset.arch];showModal(a[0],'<p>'+a[1]+'</p>')});
  main.querySelectorAll('[data-hot]').forEach(b=>b.onclick=()=>{let k=b.dataset.hot;
    if(k==='map')film(-1);else if(k==='wall')openWall();else if(k==='mapBtn')openMap();else if(k==='sound')$('soundBtn').click();
@@ -114,7 +117,7 @@ function film(i){
  if(useImg){
   head='';
   stageH=`<div class="stStage"><img class="stBg" src="media/st_base.jpg" alt="长征电报 · 站点页底图">
-   <div class="stNav"><span class="stBrand"><i>长</i><b>长征电报</b><small>CHANGZHENG DIANBAO</small></span><span class="stNavIn">${[['旅程地图','mapBtn'],['公共留言墙','wall'],['记录册','ledger'],['声音','sound']].map(([t,k])=>`<button class="stNavBtn" data-hot="${k}">${t}</button>`).join('')}</span></div>
+   <div class="stNav"><span class="stBrand"><i>长</i><b>长征电报</b><small>CHANGZHENG DIANBAO</small></span><span class="stNavIn">${[['旅程地图','mapBtn'],...(WALL_ON?[['公共留言墙','wall']]:[]),['记录册','ledger'],['声音','sound']].map(([t,k])=>`<button class="stNavBtn" data-hot="${k}">${t}</button>`).join('')}</span></div>
    <div class="stHead"><p class="stMeta">第 ${i+1} 站 · ${s.date}</p><h2 class="stTitle">${safe(s.place)} · ${safe(s.title)}</h2><span class="stSeal" aria-hidden="true">${SEALS[i]}</span></div>
    <div class="stPills">${SCENES.map((x,k)=>`<span class="${k===i?'on':''}">${safe(x.place)}</span>`).join('')}<span class="far">吴起镇</span></div>
    <video id="film" class="stVideo" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video>
@@ -133,16 +136,16 @@ function film(i){
    </div></div>
   </div>
   <div class="stFact"><div class="stFactHead"><b>历史卡片 · ${safe(s.date)}</b><span class="stFactSeal" aria-hidden="true">史实</span></div><p>${safe(s.fact)}</p><div class="stFactFoot"><span class="stKeys">${s.tokens.map(t=>`<i>${safe(t)}</i>`).join('')}</span><a href="${s.url}" target="_blank" rel="noreferrer">原文出处 ↗</a></div></div>
-  <div class="stExtra"><div class="stMile"><span class="stMileLabel">旅程进度</span><span class="stDots">${SCENES.map((x,k)=>`<i class="${k<i?'done':k===i?'on':''}"></i>`).join('')}</span><b>${i+1} / 6</b><small>${i<5?'下一站 · '+safe(SCENES[i+1].place):'终点 · 吴起镇'}</small></div><div class="stJumps"><button data-hot="ledger">记录册</button><button data-hot="wall">留言墙</button><button data-hot="mapBtn">旅程地图</button></div></div>
+  <div class="stExtra"><div class="stMile"><span class="stMileLabel">旅程进度</span><span class="stDots">${SCENES.map((x,k)=>`<i class="${k<i?'done':k===i?'on':''}"></i>`).join('')}</span><b>${i+1} / 6</b><small>${i<5?'下一站 · '+safe(SCENES[i+1].place):'终点 · 吴起镇'}</small></div><div class="stJumps"><button data-hot="ledger">记录册</button>${WALL_ON?'<button data-hot="wall">留言墙</button>':''}<button data-hot="mapBtn">旅程地图</button></div></div>
   <div class="stFill"><img src="media/march.png" alt="红军长征行军剪影"></div>`;
  }else if(useShell){
   head=`<div class="chHead"><p class="chMeta">${opening?'序章 · 时间回溯':`第 ${i+1} 站 · ${s.date}`}</p><h2 class="chTitle">${opening?'从 2026 回到 1934':s.place+' · '+s.title}</h2>${opening?'':`<span class="chSeal" aria-hidden="true">${SEALS[i]}</span>`}</div>`;
   railH='';
   factH=opening?'':`<div class="stFact"><div class="stFactHead"><b>历史卡片 · ${safe(s.date)}</b><span class="stFactSeal" aria-hidden="true">史实</span></div><p>${safe(s.fact)}</p><div class="stFactFoot"><span class="stKeys">${s.tokens.map(t=>`<i>${safe(t)}</i>`).join('')}</span><a href="${s.url}" target="_blank" rel="noreferrer">原文出处 ↗</a></div></div>`;
-  extraH=opening?'':`<div class="stExtra"><div class="stMile"><span class="stMileLabel">旅程进度</span><span class="stDots">${SCENES.map((x,k)=>`<i class="${k<i?'done':k===i?'on':''}"></i>`).join('')}</span><b>${i+1} / 6</b><small>${i<5?'下一站 · '+safe(SCENES[i+1].place):'终点 · 吴起镇'}</small></div><div class="stJumps"><button data-hot="ledger">记录册</button><button data-hot="wall">留言墙</button><button data-hot="mapBtn">旅程地图</button></div></div>`;
+  extraH=opening?'':`<div class="stExtra"><div class="stMile"><span class="stMileLabel">旅程进度</span><span class="stDots">${SCENES.map((x,k)=>`<i class="${k<i?'done':k===i?'on':''}"></i>`).join('')}</span><b>${i+1} / 6</b><small>${i<5?'下一站 · '+safe(SCENES[i+1].place):'终点 · 吴起镇'}</small></div><div class="stJumps"><button data-hot="ledger">记录册</button>${WALL_ON?'<button data-hot="wall">留言墙</button>':''}<button data-hot="mapBtn">旅程地图</button></div></div>`;
   stageH=`<div class="fsStage"><video id="film" class="fsVideo" playsinline webkit-playsinline preload="metadata" poster="media/poster.jpg"></video>
    <button class="fsHot hMap" data-hot="mapBtn" aria-label="旅程地图"></button>
-   <button class="fsHot hWall" data-hot="wall" aria-label="公共留言墙"></button>
+   ${WALL_ON?'<button class="fsHot hWall" data-hot="wall" aria-label="公共留言墙"></button>':''}
    <button class="fsHot hSound" data-hot="sound" aria-label="声音开启"></button>
    <button class="fsHot hLedger" data-hot="ledger" aria-label="记录员手记"></button>
    <button class="fsHot hArchive" data-hot="archive" aria-label="史实档案"></button>
@@ -217,8 +220,8 @@ function walkStop(from){
 }
 function ending(){stop();screen='ending';reached=5;let people=historyPath[5]?.choice===0,edition=historyPath[2].choice*2+historyPath[4].choice;
  let selected=people?[0,3,5]:[1,2,4],title=END_TITLES[edition][people?0:1];
- main.innerHTML=`<section class="screen"><p class="eyebrow">终章 · 从吴起镇到会宁</p><div class="panel"><div class="endingHead"><h2>${title}</h2><img src="${POSES.salute}" alt="Q 版小红军敬礼"></div><p class="lead">一九三五年十月，中央红军到达陕北吴起镇，这一段长征到此结束；一九三六年十月，红一、红二、红四方面军在甘肃会宁、宁夏将台堡一带胜利会师，长征宣告胜利结束。如今回望这段旅程，你选择了${people?'为长征中的人':'为历史关头的抉择'}留下记录。</p><div class="archive">${selected.map(i=>`<div><b>${safe(SCENES[i].place)}</b> · ${safe(SCENES[i].fact)}</div>`).join('')}</div><h3>你的记录路线</h3><div class="archive">${historyPath.map(h=>`<div><b>${safe(h.place)} · ${safe(h.label)}</b><br>${safe(h.feedback)}</div>`).join('')}</div><h3>愿意留下寄语吗？</h3><p>你可以写下对长征的感谢，或对革命先烈的缅怀。公开留言经审核后会汇入公共留言墙，供其他访问者阅读。</p><div class="actions"><button class="primary" id="write">写下寄语</button><button id="read">浏览留言墙</button><button id="ledgerOpen">翻阅记录册</button><button id="finish">结束旅程</button></div><div id="formArea"></div></div></section>`;
- $('write').onclick=()=>messageForm($('formArea'));$('read').onclick=()=>openWall();$('finish').onclick=cover;$('ledgerOpen').onclick=openLedger;syncLedger();
+ main.innerHTML=`<section class="screen"><p class="eyebrow">终章 · 从吴起镇到会宁</p><div class="panel"><div class="endingHead"><h2>${title}</h2><img src="${POSES.salute}" alt="Q 版小红军敬礼"></div><p class="lead">一九三五年十月，中央红军到达陕北吴起镇，这一段长征到此结束；一九三六年十月，红一、红二、红四方面军在甘肃会宁、宁夏将台堡一带胜利会师，长征宣告胜利结束。如今回望这段旅程，你选择了${people?'为长征中的人':'为历史关头的抉择'}留下记录。</p><div class="archive">${selected.map(i=>`<div><b>${safe(SCENES[i].place)}</b> · ${safe(SCENES[i].fact)}</div>`).join('')}</div><h3>你的记录路线</h3><div class="archive">${historyPath.map(h=>`<div><b>${safe(h.place)} · ${safe(h.label)}</b><br>${safe(h.feedback)}</div>`).join('')}</div>${WALL_ON?`<h3>愿意留下寄语吗？</h3><p>你可以写下对长征的感谢，或对革命先烈的缅怀。公开留言经审核后会汇入公共留言墙，供其他访问者阅读。</p>`:''}<div class="actions">${WALL_ON?'<button class="primary" id="write">写下寄语</button><button id="read">浏览留言墙</button>':''}<button id="ledgerOpen">翻阅记录册</button><button id="finish">结束旅程</button></div>${WALL_ON?'<div id="formArea"></div>':''}</div></section>`;
+ if(WALL_ON){$('write').onclick=()=>messageForm($('formArea'));$('read').onclick=()=>openWall();}$('finish').onclick=cover;$('ledgerOpen').onclick=openLedger;syncLedger();
 }
 function messageForm(el){el.innerHTML=`<form id="messageForm" class="teleForm"><p class="formHead">写下一句寄语</p><label>寄语类型 <select id="kind"><option>感谢长征</option><option>缅怀先烈</option></select></label><label>署名（选填） <input id="author" maxlength="16" placeholder="匿名"></label><label>你的寄语（最多 100 字）<textarea id="message" maxlength="100" required></textarea></label><label><input id="consent" type="checkbox" required> 我同意审核通过后公开展示这段寄语</label><button class="primary" type="submit">提交审核</button><p id="status" role="status" class="muted"></p></form>`;
  $('messageForm').onsubmit=async e=>{e.preventDefault();let status=$('status');status.textContent='正在提交…';try{await LM.submitMessage({kind:$('kind').value,author:$('author').value,message:$('message').value,consent:$('consent').checked});el.innerHTML='<div class="fact">寄语已提交，审核通过后会出现在公共留言墙。</div>'}catch(err){status.textContent=err.message||'提交失败，请稍后再试。'}};
@@ -242,7 +245,7 @@ async function renderWall(kind,offset){
   if($('more'))$('more').onclick=()=>renderWall(kind,offset+24);
  }catch{grid.innerHTML='<p>暂时无法读取留言墙，请稍后再试。</p>'}
 }
-function openWall(){wallPage()}
+function openWall(){if(!WALL_ON)return;wallPage()}
 $('closeModal').onclick=()=>modal.close();modal.onclose=()=>{if(wasPlaying&&video)video.play().catch(()=>{});wasPlaying=false};
 $('mapBtn').onclick=()=>openMap();
 function autoWalk(host,from,to,note,onDone){
