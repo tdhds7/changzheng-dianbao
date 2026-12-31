@@ -107,7 +107,12 @@ ${HOTS.map(h=>`<button class="hsp" data-hot="${h[0]}" style="left:${h[1]}%;top:$
  let hero=main.querySelector('.mapwalk');if(hero){stopDots(hero,6,true);placeWalker(hero,0,false)}
  syncLedger();}
 function rail(){return '<div class="chPills">'+SCENES.map((s,i)=>`<span class="${i===step?'active':i<step?'done':''}">${s.place}</span>`).join('')+'<span class="far">吴起镇</span></div>'}
-const SOURCES=['media/opening.mp4','media/opening.webm'];
+// 开场视频源顺序：优先腾讯云 COS 国内加速地址（免备案默认域名，支持 Range 206；新桶默认域名虽带强制下载头，但不影响 <video> 内嵌播放，已实测）。
+// 建桶上传后，把完整 URL（含 https:// 与对象键，末尾不加查询参数）填入 COS_VIDEO_URL；留空则只用 GitHub Pages 相对路径，行为与旧版一致。
+const COS_VIDEO_URL='https://changzheng-dianbao-tdhds7-1591514194.cos.ap-shanghai.myqcloud.com/opening.mp4';
+const VIDEO_VER='95';
+const withVer=u=>/^https?:\/\//i.test(u)?u:u+'?edition='+VIDEO_VER;
+const SOURCES=[...(COS_VIDEO_URL?[COS_VIDEO_URL]:[]),'media/opening.mp4','media/opening.webm'];
 function film(i){
  stop();step=i;screen='film';if(i>=0)reached=Math.max(reached,i);let opening=i<0,s=opening?null:SCENES[i],range=CHAPTERS[i+1],start=range[0],end=range[1];
  const useImg=location.search.includes('imgstation')&&window.innerWidth>=720&&!opening; // 站点页默认回到代码版（与序章一致），加 ?imgstation=1 可看图片壳
@@ -190,12 +195,24 @@ function film(i){
  v.ontimeupdate=update;v.onplay=()=>{if(!active())return;v.playbackRate=rate;bigPlay.hidden=true;$('pause').textContent='暂停';$('time').textContent='播放中';cancelAnimationFrame(frame);frame=requestAnimationFrame(tick)};
  v.onpause=()=>{if(active()&&!finished){$('pause').textContent='继续';$('time').textContent='已暂停'}};
  v.onended=complete;
+ let loadTimer=0,srcToken=0;
+ function setSource(idx){
+  srcIndex=idx;ready=false;const my=++srcToken;
+  clearTimeout(loadTimer);
+  v.src=withVer(SOURCES[idx]);v.load();
+  // 看门狗：若 8 秒内连元数据都没拿到（如代理把 COS 连接挂起且不触发 error），自动切下一源；拿到元数据后此定时器仅空跑一次，无副作用。
+  loadTimer=setTimeout(()=>{
+   if(my!==srcToken||!active()||v.readyState>=1)return;
+   if(idx<SOURCES.length-1){setSource(idx+1);$('time').textContent='当前线路较慢，正在切换备用线路…';}
+   else{loadTip.hidden=true;$('time').textContent='视频加载失败，请刷新页面后重试。';}
+  },8000);
+ }
  v.onerror=()=>{if(!active())return;
-  if(srcIndex<SOURCES.length-1){srcIndex++;ready=false;v.src=SOURCES[srcIndex]+'?edition=94';v.load();$('time').textContent='正在切换播放格式…';return}
-  loadTip.hidden=true;$('time').textContent='视频加载失败，请刷新页面后重试。'};
+  if(srcIndex<SOURCES.length-1){setSource(srcIndex+1);$('time').textContent='正在切换播放格式…';return}
+  clearTimeout(loadTimer);loadTip.hidden=true;$('time').textContent='视频加载失败，请刷新页面后重试。'};
  $('pause').onclick=()=>{if(finished){finished=false;$('after').hidden=true;v.currentTime=start;return}if(v.paused)play();else v.pause()};
  $('replay').onclick=()=>{finished=false;$('after').hidden=true;if(Math.abs(v.currentTime-start)<.02)play();else v.currentTime=start};
- v.src=SOURCES[0]+'?edition=94';v.load();
+ setSource(0);
 }
 
 function reveal(i){let box=$('after');box.hidden=false;if(i<0){box.innerHTML='<button class="primary" id="next">进入 1934 年 · 于都</button>'; $('next').onclick=()=>film(0);return}
