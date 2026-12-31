@@ -95,7 +95,7 @@ function cover(){stop();screen='cover';step=-1;historyPath=[];
   ['arch2','79.6','43.4','18.9','12.8','未送达的信'],
   ['map','79.9','58.0','16.2','40.5','小红军 · 出发'],
  ];
- const IMG=`<section class="imgCover"><div class="imgStage"><img src="media/ref_p0.jpg?e=88" alt="长征路线图 · 于都至陕北">
+ const IMG=`<section class="imgCover"><div class="imgStage"><img src="media/ref_p0.jpg?e=93" alt="长征路线图 · 于都至陕北">
 ${HOTS.map(h=>`<button class="hsp" data-hot="${h[0]}" style="left:${h[1]}%;top:${h[2]}%;width:${h[3]}%;height:${h[4]}%" aria-label="${h[5]}"><span>${h[5]}</span></button>`).join('')}
 </div><div class="imgCta"><button class="marchBtn" id="begin"><span class="mbArrow">▸</span><span class="mbText"><b>重走长征路</b><small>体验一段伟大的旅程</small></span></button>${WALL_ON?'<button class="linkBtn" id="coverWall">先去公共留言墙看看</button>':''}</div></section>`;
  main.innerHTML=(useImg?IMG:CODE)+HOWTO;
